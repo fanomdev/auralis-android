@@ -1,0 +1,1 @@
+A sleek, modern Android music player, open source, packed with features.

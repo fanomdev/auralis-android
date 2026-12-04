@@ -1,0 +1,16 @@
+A sleek, modern Android music player, open source, packed with features and designed for a seamless listening experience.
+
+<br><b>Developed and maintained by Fanom Dev (github.com/fanomdev).</b>
+<br><b>Forked from Mochy Music by realidkroo (github.com/realidkroo/mochy-music).</b>
+
+<br><b>Features:</b>
+
+- Local music scanning and library management
+- Online music search and streaming integrations
+- Background playback and lock-screen controls
+- Synchronized lyrics from multiple providers
+- Playlists, queue management, favorites and history
+- Equalizer, audio effects and 10 player styles
+- Themes and deep customization
+- Casting, Android Auto, backup and restore
+- Material 3, open source under GPL-3.0
