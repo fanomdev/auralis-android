@@ -21,7 +21,7 @@ Developed and maintained by [Fanom Dev](https://github.com/fanomdev).
 > [!WARNING]
 > Auralis is still in beta, expect some bugs! Reporting them helps a lot.
 
-**Built on top of [Mochy Music](https://github.com/realidkroo/mochy-music)** by realidkroo, GPL-3.0. See [NOTICE](NOTICE) for credits and the full list of modifications.
+**Built on top of [Mochy Music](https://github.com/realidkroo/mochy-music)** by realidkroo, GPL-3.0. See [NOTICE](NOTICE) for credits and [AURALIS-CHANGES.md](AURALIS-CHANGES.md) for the full list of modifications.
 
 ---
 
