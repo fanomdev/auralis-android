@@ -172,11 +172,11 @@ bool clearIfException(JNIEnv* env) {
 }
 
 bool isAllowedPackage(const std::string& pkg) {
-    if (pkg == "com.mochyy.mochymusic") return true;
+    if (pkg == "music.fanom.auralis") return true;
     if (kRequireReleasePackage == 0) {
-        return pkg == "com.mochyy.mochymusic.debug" ||
-               pkg == "com.mochyy.mochymusic.fast" ||
-               pkg == "com.mochyy.mochymusic.profileable";
+        return pkg == "music.fanom.auralis.debug" ||
+               pkg == "music.fanom.auralis.fast" ||
+               pkg == "music.fanom.auralis.profileable";
     }
     return false;
 }
