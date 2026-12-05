@@ -82,23 +82,6 @@ internal val DevPeople = listOf(
             DevSocial("Instagram", InstagramUrl),
         ),
     ),
-    // upstream Mochy Music developers, credited here on every fork
-    DevPerson(
-        name = "idkroo",
-        bio = "ui ux guy here uhh idk what to write here, pls star the repo",
-        avatar = R.drawable.frame_51_3,
-        takesDonations = true,
-        socials = listOf(
-            DevSocial("Instagram", InstagramUrl),
-            DevSocial("Discord", DiscordUrl),
-            DevSocial("Threads", ThreadsUrl),
-        ).filter { it.url.isNotBlank() },
-    ),
-    DevPerson(
-        name = "Keycii",
-        bio = "Hi hello hi",
-        avatar = R.drawable.dev_keycii,
-    ),
 )
 
 /** someone's picture, round, on the mock's light grey */

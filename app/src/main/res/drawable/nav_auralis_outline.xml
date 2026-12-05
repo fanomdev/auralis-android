@@ -15,14 +15,14 @@
             android:strokeWidth="19"
             android:strokeLineJoin="round" />
         <path
-            android:pathData="M97 112L108.5 98L120 112"
+            android:pathData="M96 142L117 102L138 142"
             android:fillColor="#00000000"
             android:strokeColor="#FFFFFF"
             android:strokeWidth="11"
             android:strokeLineCap="round"
             android:strokeLineJoin="round" />
         <path
-            android:pathData="M110.325 125C111.871 133.439 121.868 148.704 142.944 149.92"
+            android:pathData="M105 127H129"
             android:fillColor="#00000000"
             android:strokeColor="#FFFFFF"
             android:strokeWidth="11"
