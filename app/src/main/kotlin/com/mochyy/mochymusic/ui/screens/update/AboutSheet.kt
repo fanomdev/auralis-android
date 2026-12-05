@@ -647,22 +647,15 @@ private fun ColumnScope.AboutSheetContent(
                         .background(MenuRowSurface)
                         .padding(vertical = 6.dp),
             ) {
-                BaseCredits.forEach { credit ->
-                    PersonRow(
-                        name = credit.name,
-                        subtitle = credit.subtitle,
-                        avatarUrl = githubAvatarUrl(credit.githubUser),
-                        showArrow = false,
-                        onClick = { context.openUrl(credit.url) },
-                    )
-                }
+                PersonRow(
+                    name = "Fanom Dev",
+                    subtitle = stringResource(R.string.about_developer_role),
+                    avatarUrl = githubAvatarUrl("fanomdev"),
+                    showArrow = true,
+                    onClick = { context.openUrl("https://github.com/fanomdev") },
+                    localRes = R.drawable.dev_fanom,
+                )
             }
-
-            Spacer(Modifier.height(8.dp))
-            AndMoreRow(
-                avatars = remember { MoreCredits.take(3).map { githubAvatarUrl(it.githubUser) } },
-                onClick = { popup.showCreditsSheet() },
-            )
 
             Spacer(Modifier.height(18.dp))
             SectionHeader(stringResource(R.string.about_license))
