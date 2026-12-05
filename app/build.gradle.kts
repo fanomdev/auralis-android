@@ -509,6 +509,8 @@ dependencies {
     // vendored: JitPack's tinypinyin jar is empty and its transitive POM mis-cases the group,
     // so the real 2.0.3 artifact is committed under app/libs instead of resolved remotely
     implementation(files("libs/tinypinyin-2.0.3.jar"))
+    // tinypinyin's trie dictionary needs this; the POM we bypassed used to bring it in
+    implementation("org.ahocorasick:ahocorasick:0.6.3")
     ksp(libs.room.compiler)
     implementation(libs.room.ktx)
 
