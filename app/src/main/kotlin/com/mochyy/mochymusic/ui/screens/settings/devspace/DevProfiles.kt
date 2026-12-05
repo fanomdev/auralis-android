@@ -73,7 +73,7 @@ internal val DevPeople = listOf(
     DevPerson(
         name = "Fanom Dev",
         bio = "Developer and maintainer of Auralis. Music without limits.",
-        avatar = R.drawable.ic_auralis_mark,
+        avatar = R.drawable.dev_fanom,
         takesDonations = false,
         socials = listOf(
             DevSocial("GitHub", "https://github.com/fanomdev"),

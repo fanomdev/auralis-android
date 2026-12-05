@@ -27,11 +27,11 @@ extensions.configure<ApplicationExtension> {
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
-        applicationId = "com.mochyy.mochymusic"
+        applicationId = "music.fanom.auralis"
         minSdk = 24
         targetSdk = 37
-        versionCode = 74
-        versionName = "8.5.1 build#1313"
+        versionCode = 75
+        versionName = "8.5.2 build#1314"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

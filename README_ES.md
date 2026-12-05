@@ -1,6 +1,5 @@
 # Auralis - Spanish Translation & Localization Report / Reporte de Traducción al Español
 
-> **Forked from Mochy Music by realidkroo** — [github.com/realidkroo/mochy-music](https://github.com/realidkroo/mochy-music)
 
 ---
 

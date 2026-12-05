@@ -44,7 +44,7 @@ Commit messages should be short and say what changed. Conventional prefixes (`fi
 
 ## Reporting bugs
 
-Open an [issue](https://github.com/realidkroo/Mochy-Music/issues) and include:
+Open an [issue](https://github.com/fanomdev/auralis-android/issues) and include:
 
 - Auralis version and your Android version and device
 - What you did, what you expected, and what happened instead

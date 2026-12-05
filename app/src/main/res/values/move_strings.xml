@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the sheet that moves people from this old-id mochy to the new byos app, once that one is out (MoveToNewMochySheet.kt) -->
+<!-- the sheet that moves people from this old-id mochy to the new byos app, once that one is out (MoveToNewAuralisSheet.kt) -->
 <resources>
     <string name="move_title">Version %1$d migration</string>
     <string name="move_intro_byos">A new version is out, and Auralis is now BYOS (Bring Your Own Source).</string>

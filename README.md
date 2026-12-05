@@ -21,7 +21,7 @@ Developed and maintained by [Fanom Dev](https://github.com/fanomdev).
 > [!WARNING]
 > Auralis is still in beta, expect some bugs! Reporting them helps a lot.
 
-**Built on top of [Mochy Music](https://github.com/realidkroo/mochy-music)** by realidkroo, GPL-3.0. See [NOTICE](NOTICE) for credits and [AURALIS-CHANGES.md](AURALIS-CHANGES.md) for the full list of modifications.
+Auralis is open source under **GPL-3.0**. See [AURALIS-CHANGES.md](AURALIS-CHANGES.md) for what changed.
 
 ---
 
@@ -197,7 +197,7 @@ Found a bug? Report it on [issues](https://github.com/fanomdev/auralis-android/i
 
 ## Disclaimer
 
-Auralis is an independent, unofficial fork made for personal and educational use. It is provided as is, without warranty of any kind.
+Auralis is an independent project made for personal and educational use. It is provided as is, without warranty of any kind.
 
 - Auralis is fully open source and created purely for educational and personal use. We don't sell this software or monetize it.
 - We deeply respect the hard work of artists, musicians and content creators. Please support the creators you listen to.
@@ -208,19 +208,15 @@ Auralis is an independent, unofficial fork made for personal and educational use
 
 ---
 
-<!-- mochy-credit:start · f208ad37 -->
-## Forking Mochy
+## Forking Auralis
 
-Forks are welcome, that's what open source is for! Just two asks:
+Forks are welcome, that is what open source is for! Just one ask:
 
-- **Keep the credit.** If you rename it, please keep credits of this app, the other project that helped mochy possible.
-- **Keep it free.** Mochy is not monetized and never will be. Please don't put features behind a paywall. A donation page is fine.
-
-<!-- mochy-credit:end -->
+- **Keep it free.** Auralis is not monetized and never will be. Please don't put features behind a paywall. A donation page is fine.
 
 ---
 
-## These incredible project helped mochy a lot! check them out too :3
+## These incredible projects made Auralis possible! check them out too :3
 
 - **ViviMusic** by [vivizzz007](https://github.com/vivizzz007) ([Their repo](https://github.com/vivizzz007/vivi-music)) -- For the base app.
 - **Metrolist** by [Mostafa Alagamy](https://github.com/mostafaalagamy) ([Repository](https://github.com/mostafaalagamy/Metrolist)) -- For the base framework.

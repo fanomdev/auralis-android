@@ -361,7 +361,7 @@
     <string name="wrapped_ready_title">ملخصك السنوي جاهز!</string>
     <string name="wrapped_ready_subtitle">حان الوقت لمعرفة ما أحببته في هذا السنة.</string>
     <string name="wrapped_thank_you">شكرًا لاستماعكم</string>
-    <string name="wrapped_special_thanks">شكر خاص لمصطفي العجمي لإنشاء متروليست</string>
+    <string name="wrapped_special_thanks">Special thanks to everyone who supported Auralis</string>
     <string name="wrapped_close">اغلاق ملخص السنة</string>
     <string name="wrapped_playlist_title">ملخصك السنوي لـ %s</string>
     <string name="wrapped_create_playlist">إنشاء قائمة تشغيل</string>

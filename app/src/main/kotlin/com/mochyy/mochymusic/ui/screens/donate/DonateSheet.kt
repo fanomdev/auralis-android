@@ -48,8 +48,8 @@ import com.mochyy.mochymusic.ui.screens.update.VersionRing
 import com.mochyy.mochymusic.ui.screens.update.openUrl
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
-const val KofiUrl = "https://ko-fi.com/realidkroo"
-const val SocialBuzzUrl = "https://sociabuzz.com/realidkroo/tribe"
+const val KofiUrl = "https://github.com/fanomdev"
+const val SocialBuzzUrl = "https://github.com/fanomdev"
 const val BuyMeACoffeeUrl = "https://buymeacoffee.com/realkeichii"
 
 // the title tucks up over her faded bottom by this much, like the mock

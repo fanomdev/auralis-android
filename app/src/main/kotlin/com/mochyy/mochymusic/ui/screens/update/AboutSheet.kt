@@ -117,16 +117,10 @@ private data class ContributorEntry(
 private val LeadDevs =
     listOf(
         LeadDevEntry(
-            name = "Roo",
-            githubUser = "realidkroo",
+            name = "Fanom Dev",
+            githubUser = "fanomdev",
             devSpaceIndex = 0,
-            fallbackAvatar = R.drawable.frame_51_3,
-        ),
-        LeadDevEntry(
-            name = "key",
-            githubUser = "realkeichi",
-            devSpaceIndex = 1,
-            fallbackAvatar = R.drawable.dev_keycii,
+            fallbackAvatar = R.drawable.dev_fanom,
         ),
     )
 
@@ -365,27 +359,15 @@ private val Licenses =
         ),
     )
 
-//  this guy promote the app
-private val ExtraContributors =
-    listOf(
-        ContributorEntry(
-            login = "swtstvn",
-            avatarUrl = githubAvatarUrl("swtstvn"),
-            profileUrl = "https://github.com/swtstvn",
-        ),
-    )
+//  the people shown while the github list is loading or unreachable
+private val ExtraContributors = emptyList<ContributorEntry>()
 
 private val FallbackContributors =
     listOf(
         ContributorEntry(
-            login = "realidkroo",
-            avatarUrl = githubAvatarUrl("realidkroo"),
-            profileUrl = "https://github.com/realidkroo",
-        ),
-        ContributorEntry(
-            login = "realkeichi",
-            avatarUrl = githubAvatarUrl("realkeichi"),
-            profileUrl = "https://github.com/realkeichi",
+            login = "fanomdev",
+            avatarUrl = githubAvatarUrl("fanomdev"),
+            profileUrl = "https://github.com/fanomdev",
         ),
     ) + ExtraContributors
 
@@ -600,6 +582,7 @@ private fun ColumnScope.AboutSheetContent(
                     avatarUrl = githubAvatarUrl("fanomdev"),
                     showArrow = true,
                     onClick = { context.openUrl("https://github.com/fanomdev") },
+                    localRes = R.drawable.dev_fanom,
                 )
             }
             Spacer(Modifier.height(8.dp))
@@ -646,6 +629,7 @@ private fun ColumnScope.AboutSheetContent(
                         subtitle = null,
                         avatarUrl = githubAvatarUrl(dev.githubUser),
                         fallbackRes = dev.fallbackAvatar,
+                        localRes = dev.fallbackAvatar,
                         showArrow = true,
                         onClick = { onOpenDevSpace(dev.devSpaceIndex) },
                     )
@@ -995,6 +979,7 @@ private fun PersonRow(
     showArrow: Boolean,
     onClick: () -> Unit,
     @DrawableRes fallbackRes: Int? = null,
+    @DrawableRes localRes: Int? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     Row(
@@ -1010,6 +995,7 @@ private fun PersonRow(
             url = avatarUrl,
             size = 44.dp,
             fallbackRes = fallbackRes,
+            localRes = localRes,
         )
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -1157,13 +1143,15 @@ private fun GithubAvatar(
     size: Dp,
     modifier: Modifier = Modifier,
     @DrawableRes fallbackRes: Int? = null,
+    /** a bundled picture to show instead of the remote one */
+    @DrawableRes localRes: Int? = null,
 ) {
     val context = LocalContext.current
     val request =
-        remember(url) {
+        remember(url, localRes) {
             ImageRequest
                 .Builder(context)
-                .data(url)
+                .data(localRes ?: url)
                 .crossfade(true)
                 .build()
         }

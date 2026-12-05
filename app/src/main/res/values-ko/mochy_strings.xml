@@ -437,7 +437,7 @@
     <string name="wrapped_ready_title">연말 결산이 준비되었습니다!</string>
     <string name="wrapped_ready_subtitle">올해 좋아했던 음악을 만나 보세요.</string>
     <string name="wrapped_thank_you">함께 들어 주셔서 감사합니다</string>
-    <string name="wrapped_special_thanks">mochy를 만든 mochydh에게 특별한 감사를 전합니다</string>
+    <string name="wrapped_special_thanks">Special thanks to everyone who supported Auralis</string>
     <string name="wrapped_close">연말 결산 닫기</string>
     <string name="wrapped_playlist_title">나의 %s 연말 결산</string>
     <string name="wrapped_create_playlist">재생목록 만들기</string>

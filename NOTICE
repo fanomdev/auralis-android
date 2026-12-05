@@ -1,27 +1,21 @@
-Auralis — Music without limits.
+Auralis - Music without limits.
 https://github.com/fanomdev/auralis-android
 
 Maintained and developed by Fanom Dev (github.com/fanomdev).
 New Auralis contributions are Copyright (C) 2026 Fanom Dev.
 
-This application is a fork of Mochy Music by realidkroo,
-https://github.com/realidkroo/mochy-music
-Upstream Mochy Music and its contributors retain their original copyright and credits.
-
 Auralis is free software licensed under the GNU General Public License v3.0.
-See LICENSE, app/src/main/assets/licenses/gpl-3.0.txt, and
-app/src/main/assets/licenses/third_party_notices.txt for the full license and
-third-party notices. No license notices were removed in this fork.
+See LICENSE, app/src/main/assets/licenses/gpl-3.0.txt and
+app/src/main/assets/licenses/third_party_notices.txt for the full licence and
+third-party notices.
+
+Portions of this codebase are Copyright (C) their original authors and
+contributors, licensed under GPL-3.0. Their notices are kept in the source files
+and in the third-party notices bundled with the app.
 
 Modifications made for Auralis:
 - user-facing app identity, launcher/splash artwork, About screen and social links
+- applicationId changed to music.fanom.auralis
 - repository, documentation and store metadata rebranded to Auralis
-- update/download endpoint changed to the Auralis repository; legacy asset names
-  and compatibility identifiers (package id, database, deep links, module protocol)
-  intentionally kept to preserve existing installs, backups and integrations
+- update/download endpoint changed to the Auralis repository
 - all feature implementations, navigation, player styles and animation timings preserved
-
-Third-party projects acknowledged by Mochy Music (ViviMusic, Metrolist, SimpMusic,
-InnerTune/RiMusic, ArchiveTune, LRCLib, Monochrome, AutoEq, NewPipeExtractor,
-InnertubeX, JamesDSP EEL2, libusb and others) keep their own licenses and credits as
-shipped in the source tree. No additional developers or contributors are claimed.

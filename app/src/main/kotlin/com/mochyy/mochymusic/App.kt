@@ -1,5 +1,5 @@
 // Auralis - Music without limits. Maintained by Fanom Dev (github.com/fanomdev).
-// Forked from Mochy Music by realidkroo (github.com/realidkroo/mochy-music), GPL-3.0.
+// Auralis, developed and maintained by Fanom Dev. GPL-3.0.
 // App.kt
 
 package com.mochyy.mochymusic

@@ -255,7 +255,7 @@
     <string name="module_store_preview">A preview of %1$s</string>
     <string name="module_store_open_post">Open its post on Discord</string>
     <string name="module_store_gone">This module isn\'t in the store any more.</string>
-    <!-- buttons and notes on a module's own pages, and on pages a module shows in place of Mochy's -->
+    <!-- buttons and notes on a module's own pages, and on pages a module shows in place of Auralis's -->
     <string name="module_page_play">Play</string>
     <string name="module_page_shuffle">Shuffle</string>
     <string name="module_page_original">Open Auralis\'s page</string>
