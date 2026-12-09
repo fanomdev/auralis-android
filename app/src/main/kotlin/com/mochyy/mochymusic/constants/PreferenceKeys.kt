@@ -981,6 +981,8 @@ val YouTubeCaptionTranslationKey = booleanPreferencesKey("youtubeCaptionTranslat
 // a music video's lyrics are moved onto the video's own timing, found from its auto captions (settings > general)
 val SyncLyricsToVideoKey = booleanPreferencesKey("syncLyricsToVideo")
 val DeeplApiKey = stringPreferencesKey("deeplApiKey")
+// Optional Google Gemini API key for the AI DJ; picked ahead of OpenRouter when set.
+val AiDjGeminiKey = stringPreferencesKey("aiDjGeminiKey")
 val DeeplFormalityKey = stringPreferencesKey("deeplFormality")
 // A private, self-hosted LibreTranslate server; no account or key required unless the server asks for one.
 val UseLibreTranslateKey = booleanPreferencesKey("useLibreTranslate")

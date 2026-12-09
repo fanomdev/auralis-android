@@ -34,10 +34,12 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.constants.AiDjGeminiKey
 import com.mochyy.mochymusic.constants.OpenRouterApiKey
 import com.mochyy.mochymusic.constants.OpenRouterBaseUrlKey
 import com.mochyy.mochymusic.constants.OpenRouterModelKey
@@ -59,6 +61,7 @@ fun AiDjScreen(navController: NavController) {
     val database = connection?.database
 
     val (apiKey) = rememberPreference(OpenRouterApiKey, defaultValue = "")
+    val (geminiKey, setGeminiKey) = rememberPreference(AiDjGeminiKey, defaultValue = "")
     val (baseUrl) = rememberPreference(OpenRouterBaseUrlKey, defaultValue = "https://openrouter.ai/api/v1")
     val (model) = rememberPreference(OpenRouterModelKey, defaultValue = "")
 
@@ -94,9 +97,10 @@ fun AiDjScreen(navController: NavController) {
                 apiKey = apiKey,
                 baseUrl = baseUrl,
                 model = model,
+                geminiApiKey = geminiKey,
             )
             result = picks
-            usedAi = apiKey.isNotBlank()
+            usedAi = geminiKey.isNotBlank() || apiKey.isNotBlank()
             busy = false
         }
     }
@@ -117,9 +121,27 @@ fun AiDjScreen(navController: NavController) {
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            if (apiKey.isNotBlank()) "Choosing with an AI model, on-device scorer as backup"
-            else "Choosing on-device. Add an OpenRouter key in translation settings for sharper picks.",
+            when {
+                geminiKey.isNotBlank() -> "Choosing with Gemini, on-device scorer as backup"
+                apiKey.isNotBlank() -> "Choosing with an AI model, on-device scorer as backup"
+                else -> "Choosing on-device. Paste a Gemini or OpenRouter key below for sharper picks."
+            },
             color = Color.White.copy(alpha = 0.4f), fontSize = 11.sp,
+        )
+        Spacer(Modifier.height(10.dp))
+
+        BasicTextField(
+            value = geminiKey,
+            onValueChange = setGeminiKey,
+            singleLine = true,
+            textStyle = TextStyle(color = Color.White, fontSize = 12.sp),
+            cursorBrush = SolidColor(Color.White),
+            visualTransformation = PasswordVisualTransformation(),
+            decorationBox = { inner ->
+                if (geminiKey.isEmpty()) Text("Gemini API key (optional)", color = Color.White.copy(alpha = 0.35f), fontSize = 12.sp)
+                inner()
+            },
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).padding(4.dp),
         )
         Spacer(Modifier.height(14.dp))
 

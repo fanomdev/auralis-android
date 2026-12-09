@@ -42,10 +42,16 @@ object AiDj {
         baseUrl: String = "https://openrouter.ai/api/v1",
         model: String = "",
         count: Int = PickCount,
+        geminiApiKey: String = "",
     ): List<Song> = withContext(Dispatchers.IO) {
         val pool = library.filter { it.song.duration != 0 }
         if (pool.isEmpty() || query.isBlank()) return@withContext emptyList()
-        // a cloud model is sharper when there's one; anything it says that isn't in the library is dropped
+        // a cloud model is sharper when there's one; anything it says that isn't in the library is dropped.
+        // Gemini wins when its key is set, then OpenRouter, then the keyless on-device scorer.
+        if (geminiApiKey.isNotBlank()) {
+            val cloud = cloudPickGemini(query, pool, geminiApiKey, count)
+            if (cloud != null && cloud.isNotEmpty()) return@withContext cloud
+        }
         if (apiKey.isNotBlank()) {
             val cloud = cloudPick(query, pool, apiKey, baseUrl, model, count)
             if (cloud != null && cloud.isNotEmpty()) return@withContext cloud
@@ -92,9 +98,11 @@ object AiDj {
             addAll(words)
             Moods.forEach { (trigger, expansions) -> if (trigger in lower || words.any { it == trigger }) addAll(expansions) }
         }
-        val moreLikeThis = Regex("more like this|similar to this|like this one|more of this").containsMatchIn(lower)
+        val moreLikeThis = Regex("more like this|similar to this|like this|like this one|more of this").containsMatchIn(lower)
         val seedWords = if (moreLikeThis && seed != null) seed.words() else emptySet()
         val scoringWords = expanded + seedWords
+        // the song that prompted "more like this" shouldn't come back first; it's already playing
+        val available = if (moreLikeThis && seed != null) pool.filterNot { it.id == seed.id } else pool
 
         fun Song.score(): Double {
             val own = words()
@@ -112,12 +120,14 @@ object AiDj {
             return score
         }
 
-        val ranked = pool.sortedByDescending { it.score() }
+        val ranked = available.sortedByDescending { it.score() }
         // keep one song per artist in a row so the mix breathes
         val chosen = mutableListOf<Song>()
+        val chosenIds = mutableSetOf<String>()
         val recentArtists = ArrayDeque<String>()
         for (song in ranked) {
             if (chosen.size >= count) break
+            if (!chosenIds.add(song.id)) continue   // never suggest the same song twice in one pick
             val artist = song.artists.firstOrNull()?.name.orEmpty().lowercase()
             if (artist.isNotBlank() && artist in recentArtists.takeLast(3)) continue
             chosen += song
@@ -131,6 +141,69 @@ object AiDj {
             .lowercase().split(Regex("[^a-z0-9'&-]+")).filter { it.length > 1 && it !in StopWords }.toSet()
 
     // ------------------------------------------------------------- cloud
+
+    /** Same shortlist + prompt as OpenRouter, but Google's Gemini answers instead. */
+    private suspend fun cloudPickGemini(
+        query: String,
+        pool: List<Song>,
+        apiKey: String,
+        count: Int,
+        model: String = "gemini-3.5-flash-lite",
+    ): List<Song>? {
+        val byId = pool.associateBy { it.id }
+        val shortlist = onDevicePick(query, pool, null, 250).ifEmpty { pool.take(250) }
+        val listing = shortlist.joinToString("\n") { song ->
+            listOf(
+                song.id,
+                song.song.title.replace('\n', ' ').take(60),
+                song.artists.joinToString { it.name }.take(40),
+                song.song.genre.orEmpty().take(24),
+                song.song.year?.toString().orEmpty(),
+                if (song.song.liked) "liked" else "",
+            ).joinToString(" | ").trimEnd(' ', '|')
+        }
+        val system = "You are a picky music DJ. Given a request and a list of songs as " +
+            "`id | title | artist | genre | year | liked`, choose up to $count ids from THAT list that best fit the request's mood, " +
+            "style, era, tempo or reference. Order best first. Answer with ONLY a JSON array of ids, e.g. [\"id1\",\"id2\"]. " +
+            "Never invent ids or songs; fewer is better than padding. Vary the picks; don't just repeat one song."
+        val body = JSONObject()
+            .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
+            .put("contents", JSONArray().put(
+                JSONObject()
+                    .put("role", "user")
+                    .put("parts", JSONArray().put(JSONObject().put("text", "Request: $query\n\nSongs:\n$listing")))))
+            .put("generationConfig", JSONObject()
+                .put("maxOutputTokens", 1_500)
+                .put("temperature", 0.5)
+                .put("responseMimeType", "application/json"))
+        val request = Request.Builder()
+            .url("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
+            .header("x-goog-api-key", apiKey)
+            .header("Content-Type", "application/json")
+            .post(body.toString().toRequestBody(Json))
+            .build()
+        return runCatching {
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return null
+                val json = JSONObject(response.body?.string().orEmpty())
+                val content = json.optJSONArray("candidates")?.optJSONObject(0)
+                    ?.optJSONObject("content")?.optJSONArray("parts")?.optJSONObject(0)
+                    ?.optString("text").orEmpty()
+                val start = content.indexOf('[')
+                val end = content.lastIndexOf(']')
+                if (start == -1 || end <= start) return@use null
+                val ids = JSONArray(content.substring(start, end + 1))
+                val out = mutableListOf<Song>()
+                val seen = mutableSetOf<String>()
+                for (i in 0 until ids.length()) {
+                    val id = ids.optString(i).trim()
+                    val song = byId[id] ?: continue
+                    if (seen.add(id)) out += song
+                }
+                out.take(count)
+            }
+        }.onFailure { Timber.tag("AiDj").w(it, "Gemini pick didn't come back") }.getOrNull()
+    }
 
     private suspend fun cloudPick(
         query: String,
