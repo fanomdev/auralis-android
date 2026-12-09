@@ -183,7 +183,9 @@ import com.mochyy.mochymusic.playback.DownloadUtil
 import com.mochyy.mochymusic.playback.MusicService
 import com.mochyy.mochymusic.playback.MusicService.MusicBinder
 import com.mochyy.mochymusic.playback.PlayerConnection
+import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.ui.component.AppNavigationBar
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import com.mochyy.mochymusic.ui.component.onTabTapped
@@ -229,6 +231,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -272,6 +275,9 @@ class MainActivity : ComponentActivity() {
     companion object {
         private const val ACTION_SEARCH = "com.mochyy.mochymusic.action.SEARCH"
         private const val ACTION_LIBRARY = "com.mochyy.mochymusic.action.LIBRARY"
+        private const val ACTION_RESUME_PLAY = "com.mochyy.mochymusic.action.RESUME"
+        const val ACTION_PLAY_LIKED = "com.mochyy.mochymusic.action.PLAY_LIKED"
+        private const val ACTION_PLAY_LAST = "com.mochyy.mochymusic.action.PLAY_LAST"
     }
 
     @Inject
@@ -435,6 +441,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        handlePlayShortcut(intent)
         if (intent.action == com.mochyy.mochymusic.ui.screens.update.ActionOpenUpdate) {
             openUpdateRequests++
             return
@@ -451,6 +458,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().handOffToLaunchIntro { introPlays }
         super.onCreate(savedInstanceState)
+        handlePlayShortcut(intent)
         // a tv that opens the phone app from an old shortcut gets the big-screen one instead
         if (savedInstanceState == null && intent?.action == Intent.ACTION_MAIN && isTelevision()) {
             startActivity(Intent(this, com.mochyy.mochymusic.ui.tv.TvActivity::class.java))
@@ -1593,6 +1601,46 @@ class MainActivity : ComponentActivity() {
             )
         }
         return true
+    }
+
+    /**
+     * Launcher shortcuts and widgets can ask straight for playback. Queued onto the player when
+     * it's up; PlayerConnection holds a playQueue until then anyway, so nothing is lost.
+     */
+    private fun handlePlayShortcut(intent: Intent?) {
+        val action = intent?.action ?: return
+        if (action != ACTION_RESUME_PLAY && action != ACTION_PLAY_LIKED && action != ACTION_PLAY_LAST) return
+        lifecycleScope.launch {
+            val connection = playerConnection ?: return@launch
+            when (action) {
+                ACTION_RESUME_PLAY -> connection.play()
+                ACTION_PLAY_LIKED -> {
+                    val songs = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                        database.likedSongsByRowIdAsc().first()
+                    }
+                    if (songs.isEmpty()) return@launch
+                    connection.playQueue(
+                        ListQueue(
+                            title = getString(R.string.filter_liked),
+                            items = songs.map { song -> song.toMediaItem() },
+                        ),
+                    )
+                }
+                ACTION_PLAY_LAST -> {
+                    val last = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                        database.recentlyPlayedSongs(1).first().firstOrNull()
+                    }
+                    if (last == null) return@launch
+                    connection.playQueue(
+                        ListQueue(
+                            title = getString(R.string.recently_played),
+                            items = listOf(last.toMediaItem()),
+                        ),
+                    )
+                }
+                else -> Unit
+            }
+        }
     }
 
     private fun handleDeepLinkIntent(intent: Intent, navController: NavHostController) {

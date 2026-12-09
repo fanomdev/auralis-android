@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="explore">Explore</string>
+    <string name="smart_playlists_title">Smart playlists</string>
+    <string name="ai_dj_title">AI DJ</string>
+    <string name="shortcut_resume">Resume</string>
+    <string name="shortcut_play_liked">Play liked</string>
+    <string name="shortcut_play_last">Play last</string>
     <string name="tab_explore">Explore</string>
     <string name="tab_Suggestions">Suggestions</string>
     <string name="tab_album">Album</string>
@@ -603,6 +608,8 @@
     <string name="turntable_widget_description">Circular music widget with play and like controls</string>
     <string name="widget_music_player">Music Player</string>
     <string name="widget_turntable">Turntable</string>
+    <string name="widget_liked">Play liked</string>
+    <string name="widget_liked_description">One tap to play every song you\'ve liked</string>
 
     <!-- Player Client Settings -->
     <string name="player_client">Player client</string>

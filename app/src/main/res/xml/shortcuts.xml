@@ -20,4 +20,34 @@
             android:targetClass="com.mochyy.mochymusic.MainActivity"
             android:targetPackage="music.fanom.auralis" />
     </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_play"
+        android:shortcutId="resume"
+        android:shortcutShortLabel="@string/shortcut_resume">
+        <intent
+            android:action="com.mochyy.mochymusic.action.RESUME"
+            android:targetClass="com.mochyy.mochymusic.MainActivity"
+            android:targetPackage="music.fanom.auralis" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_play"
+        android:shortcutId="play_liked"
+        android:shortcutShortLabel="@string/shortcut_play_liked">
+        <intent
+            android:action="com.mochyy.mochymusic.action.PLAY_LIKED"
+            android:targetClass="com.mochyy.mochymusic.MainActivity"
+            android:targetPackage="music.fanom.auralis" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_play"
+        android:shortcutId="play_last"
+        android:shortcutShortLabel="@string/shortcut_play_last">
+        <intent
+            android:action="com.mochyy.mochymusic.action.PLAY_LAST"
+            android:targetClass="com.mochyy.mochymusic.MainActivity"
+            android:targetPackage="music.fanom.auralis" />
+    </shortcut>
 </shortcuts>

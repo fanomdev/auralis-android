@@ -802,6 +802,15 @@ fun NavGraphBuilder.navigationBuilder(
         }
     }
 
+    // smart playlists: rule-built, always-current playlists over the local library
+    composable(route = "smart_playlists") { _ ->
+        com.mochyy.mochymusic.ui.screens.smart.SmartPlaylistsScreen(navController)
+    }
+    // AI DJ: natural-language picks from what's already in the library
+    composable(route = "ai_dj") { _ ->
+        com.mochyy.mochymusic.ui.screens.smart.AiDjScreen(navController)
+    }
+
     composable(
         route = "auto_playlist/{playlist}",
         arguments = listOf(

@@ -133,6 +133,9 @@ internal val LocalizedSettingsPages = mapOf(
 )
 
 internal val SettingsIndex = listOf(
+    // Library
+    SettingsEntry("Smart playlists", "Library", "smart_playlists", "smart rules dynamic auto playlist filter artist album genre year length liked added downloaded match"),
+    SettingsEntry("AI DJ", "Library", "ai_dj", "ai dj natural language mood calm cooking faster like this queue picks recommendations choose"),
     // Customisation
     SettingsEntry(FontHighlightKey, "Customisation", "customisation_settings", "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴", R.string.customise_font),
     SettingsEntry("Customisation", "Customisation", "customisation_settings", "customize cover rounding playlist player home styles gesture swipe blur animation lyrics"),
