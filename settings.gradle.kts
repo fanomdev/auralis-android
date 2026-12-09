@@ -17,6 +17,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "auralis"
 include(":app")
+include(":wear")
 include(":providers:canvas")
 include(":providers:innertube")
 include(":providers:kugou")

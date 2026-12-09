@@ -161,6 +161,10 @@
     <string name="ps_lyrics_show_original">Show original</string>
     <string name="ps_lyrics_pick_language_first">Pick a language first</string>
     <string name="ps_lyrics_translate_action">Translate!</string>
+    <string name="ps_lyrics_private_server">Private translation server</string>
+    <string name="ps_lyrics_private_server_detail">LibreTranslate — lyrics go only where you point this</string>
+    <string name="ps_lyrics_server_url">Server address</string>
+    <string name="ps_lyrics_server_key">API key (optional)</string>
     <string name="ps_lyrics_translate_failed">Couldn\'t translate: %1$s</string>
     <string name="ps_lyrics_translate_to">Translate to</string>
     <string name="ps_lyrics_captions_on_youtube">Captions on YouTube</string>

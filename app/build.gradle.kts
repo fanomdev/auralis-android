@@ -30,8 +30,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "music.fanom.auralis"
         minSdk = 24
         targetSdk = 37
-        versionCode = 77
-        versionName = "8.5.4 build#1316"
+        versionCode = 78
+        versionName = "8.5.5 build#1317"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -568,6 +568,10 @@ dependencies {
     implementation(libs.work.runtime.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.webkit)
+    // The Wear OS companion talks to the phone over the Wear Data Layer.
+    implementation("com.google.android.gms:play-services-wearable:19.0.0")
+    // QR codes for guestjoin: shown locally, no camera or third-party service involved
+    implementation("com.google.zxing:core:3.5.4")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.junit)

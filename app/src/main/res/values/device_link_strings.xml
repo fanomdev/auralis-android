@@ -43,6 +43,16 @@
     <string name="party_detail">%1$s · hosted by %2$s</string>
     <string name="party_detail_listeners">%1$s · %2$d listening</string>
 
+    <!-- browser queue: guests join by QR without installing the app -->
+    <string name="guest_queue_group">Guest queue</string>
+    <string name="guest_queue_title">Let guests add songs</string>
+    <string name="guest_queue_detail">They scan a code and use the queue in their browser</string>
+    <string name="guest_queue_start">Start</string>
+    <string name="guest_queue_stop">Stop</string>
+    <string name="guest_queue_no_address">Connect to Wi-Fi to share a link</string>
+    <string name="guest_queue_qr">QR code for the guest queue</string>
+    <string name="guest_queue_hint">Open this on any phone on your Wi-Fi. No install, no account — guests can search and vote on what plays next.</string>
+
     <!-- one device's own sheet -->
     <string name="devices_ok">OK</string>
     <string name="devices_remote_control">Enable remote control</string>

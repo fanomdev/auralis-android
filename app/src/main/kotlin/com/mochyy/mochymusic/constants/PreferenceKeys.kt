@@ -982,6 +982,10 @@ val YouTubeCaptionTranslationKey = booleanPreferencesKey("youtubeCaptionTranslat
 val SyncLyricsToVideoKey = booleanPreferencesKey("syncLyricsToVideo")
 val DeeplApiKey = stringPreferencesKey("deeplApiKey")
 val DeeplFormalityKey = stringPreferencesKey("deeplFormality")
+// A private, self-hosted LibreTranslate server; no account or key required unless the server asks for one.
+val UseLibreTranslateKey = booleanPreferencesKey("useLibreTranslate")
+val LibreTranslateUrlKey = stringPreferencesKey("libreTranslateUrl")
+val LibreTranslateApiKey = stringPreferencesKey("libreTranslateApiKey")
 val LyricsGlowEffectKey = booleanPreferencesKey("lyricsGlowEffect")
 val AppleMusicLyricsBlurKey = booleanPreferencesKey("appleMusicLyricsBlur")
 val LyricsStandardBlurKey = booleanPreferencesKey("lyricsStandardBlur")

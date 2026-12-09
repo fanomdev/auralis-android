@@ -22,6 +22,8 @@ import com.mochyy.mochymusic.constants.LyricsRomanizePunjabiKey
 import com.mochyy.mochymusic.constants.LyricsRomanizeRussianKey
 import com.mochyy.mochymusic.constants.LyricsRomanizeSerbianKey
 import com.mochyy.mochymusic.constants.LyricsRomanizeUkrainianKey
+import com.mochyy.mochymusic.constants.LibreTranslateApiKey
+import com.mochyy.mochymusic.constants.LibreTranslateUrlKey
 import com.mochyy.mochymusic.constants.OpenRouterApiKey
 import com.mochyy.mochymusic.constants.OpenRouterBaseUrlKey
 import com.mochyy.mochymusic.constants.OpenRouterModelKey
@@ -29,6 +31,7 @@ import com.mochyy.mochymusic.constants.TranslateLanguageKey
 import com.mochyy.mochymusic.constants.TranslateLyricsKey
 import com.mochyy.mochymusic.constants.TranslateModeKey
 import com.mochyy.mochymusic.constants.TranslateSourceLanguageKey
+import com.mochyy.mochymusic.constants.UseLibreTranslateKey
 import com.mochyy.mochymusic.constants.YouTubeCaptionTranslationKey
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.lyrics.LyricsEntry
@@ -97,6 +100,9 @@ fun LyricsReadings(
     val (openRouterModel) = rememberPreference(OpenRouterModelKey, defaultValue = "")
     val (deeplKey) = rememberPreference(DeeplApiKey, defaultValue = "")
     val (deeplFormality) = rememberPreference(DeeplFormalityKey, defaultValue = "default")
+    val (useLibreTranslate) = rememberPreference(UseLibreTranslateKey, defaultValue = false)
+    val (libreTranslateUrl) = rememberPreference(LibreTranslateUrlKey, defaultValue = "")
+    val (libreTranslateKey) = rememberPreference(LibreTranslateApiKey, defaultValue = "")
     val (youtubeTranslations) = rememberPreference(YouTubeCaptionTranslationKey, defaultValue = true)
     val playerConnection = com.mochyy.mochymusic.LocalPlayerConnection.current
 
@@ -111,6 +117,7 @@ fun LyricsReadings(
     LaunchedEffect(
         lines, translationOn, translateLanguage, translateSourceLanguage, translateMode,
         aiProvider, openRouterKey, deeplKey, youtubeTranslations,
+        useLibreTranslate, libreTranslateUrl, libreTranslateKey,
     ) {
         if (lines.isEmpty()) return@LaunchedEffect
         if (!translationOn) {
@@ -150,10 +157,25 @@ fun LyricsReadings(
             )
         ) return@LaunchedEffect
 
-        // Google Translate needs no account, so it is used whenever the chosen AI provider has no
-        // key. (This used to check for ANY key, so DeepL picked with only an OpenRouter key saved
-        // went to DeepL and failed with "API key required".)
-        if (!hasAiKeyFor(aiProvider, openRouterKey, deeplKey)) {
+        // A private server wins over both the paid engines and the keyless Google endpoint: if
+        // the person went to the trouble of pointing Auralis at their own instance, that is where
+        // the lyrics should go.
+        if (useLibreTranslate && libreTranslateUrl.isNotBlank()) {
+            LyricsTranslationHelper.translateWithLibreTranslate(
+                lyrics = lines,
+                targetLanguage = target,
+                mode = translateMode,
+                serverUrl = libreTranslateUrl,
+                apiKey = libreTranslateKey,
+                sourceLanguage = translateSourceLanguage,
+                scope = this,
+                songId = songId.orEmpty(),
+                database = database,
+            )
+        } else if (!hasAiKeyFor(aiProvider, openRouterKey, deeplKey)) {
+            // Google Translate needs no account, so it is used whenever the chosen AI provider has no
+            // key. (This used to check for ANY key, so DeepL picked with only an OpenRouter key saved
+            // went to DeepL and failed with "API key required".)
             LyricsTranslationHelper.translateWithGoogle(
                 lyrics = lines,
                 targetLanguage = target,

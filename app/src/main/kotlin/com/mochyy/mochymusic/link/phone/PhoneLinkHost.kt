@@ -24,6 +24,7 @@ import com.mochyy.mochymusic.link.LinkRequest
 import com.mochyy.mochymusic.link.LinkResponse
 import com.mochyy.mochymusic.link.LinkWire
 import com.mochyy.mochymusic.link.party.PartySession
+import com.mochyy.mochymusic.link.partyqueue.PartyQueueServer
 import com.mochyy.mochymusic.playback.DownloadUtil
 import com.mochyy.mochymusic.utils.dataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -59,6 +60,8 @@ class PhoneLinkHost @Inject constructor(
     @ApplicationScope private val scope: CoroutineScope,
     // the host half of Listen Together, shared with the sheet that starts it
     val party: PartySession,
+    // the browser queue guests join by QR, without installing Auralis
+    val partyQueue: PartyQueueServer,
 ) {
     private val prefs = context.getSharedPreferences(PairedDeviceStore.Prefs, Context.MODE_PRIVATE)
     private val lock = Any()

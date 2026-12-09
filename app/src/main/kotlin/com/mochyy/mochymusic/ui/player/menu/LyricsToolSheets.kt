@@ -59,9 +59,12 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.constants.LibreTranslateApiKey
+import com.mochyy.mochymusic.constants.LibreTranslateUrlKey
 import com.mochyy.mochymusic.constants.TranslateLanguageKey
 import com.mochyy.mochymusic.constants.TranslateLyricsKey
 import com.mochyy.mochymusic.constants.TranslateSourceLanguageKey
+import com.mochyy.mochymusic.constants.UseLibreTranslateKey
 import com.mochyy.mochymusic.constants.YouTubeCaptionTranslationKey
 import com.mochyy.mochymusic.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
 import com.mochyy.mochymusic.lyrics.LyricsProviderRegistry
@@ -511,6 +514,9 @@ fun LyricsTranslationSheet(onDismiss: () -> Unit) {
     val (target, setTarget) = rememberPreference(TranslateLanguageKey, defaultValue = "en")
     val (source, setSource) = rememberPreference(TranslateSourceLanguageKey, defaultValue = "auto")
     val (sessionWide, setSessionWide) = rememberPreference(TranslateLyricsKey, defaultValue = false)
+    val (useLibre, setUseLibre) = rememberPreference(UseLibreTranslateKey, defaultValue = false)
+    val (libreUrl, setLibreUrl) = rememberPreference(LibreTranslateUrlKey, defaultValue = "")
+    val (libreKey, setLibreKey) = rememberPreference(LibreTranslateApiKey, defaultValue = "")
     val targets = rememberTranslationTargets()
     var picking by remember { mutableStateOf(false) }
     var pickingSource by remember { mutableStateOf(false) }
@@ -590,6 +596,68 @@ fun LyricsTranslationSheet(onDismiss: () -> Unit) {
                     modifier = Modifier.weight(1f),
                 )
                 AppSwitch(checked = sessionWide, onCheckedChange = setSessionWide)
+            }
+
+            // Lyrics are words, and some people would rather they never reach Google. A private
+            // LibreTranslate instance is a first-class engine here, not a hidden developer setting.
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(50))
+                    .background(MenuRowSurface)
+                    .padding(horizontal = 14.dp, vertical = 12.dp)
+            ) {
+                SheetIcon(R.drawable.translate)
+                Spacer(modifier = Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.ps_lyrics_private_server),
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = stringResource(R.string.ps_lyrics_private_server_detail),
+                        color = Color(0xFF9A9A9A),
+                        fontSize = 11.sp,
+                    )
+                }
+                AppSwitch(checked = useLibre, onCheckedChange = setUseLibre)
+            }
+            AnimatedVisibility(visible = useLibre, enter = fadeIn() + expandVertically()) {
+                Column(modifier = Modifier.padding(top = 10.dp)) {
+                    Text(stringResource(R.string.ps_lyrics_server_url), color = Color(0xFF9A9A9A), fontSize = 11.sp)
+                    BasicTextField(
+                        value = libreUrl,
+                        onValueChange = setLibreUrl,
+                        singleLine = true,
+                        textStyle = TextStyle(color = Color.White, fontSize = 13.sp),
+                        cursorBrush = SolidColor(Color.White),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp)
+                            .clip(RoundedCornerShape(12))
+                            .background(MenuRowSurface)
+                            .padding(12.dp),
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(stringResource(R.string.ps_lyrics_server_key), color = Color(0xFF9A9A9A), fontSize = 11.sp)
+                    BasicTextField(
+                        value = libreKey,
+                        onValueChange = setLibreKey,
+                        singleLine = true,
+                        textStyle = TextStyle(color = Color.White, fontSize = 13.sp),
+                        cursorBrush = SolidColor(Color.White),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp)
+                            .clip(RoundedCornerShape(12))
+                            .background(MenuRowSurface)
+                            .padding(12.dp),
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(18.dp))

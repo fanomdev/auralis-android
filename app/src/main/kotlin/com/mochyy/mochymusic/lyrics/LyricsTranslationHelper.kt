@@ -567,6 +567,80 @@ object LyricsTranslationHelper {
         }
     }
 
+    /**
+     * Translates through a LibreTranslate server the person chose. Same shape as the keyless
+     * Google path (per-line flows, in-memory cache, persisted row) but the words only go to that
+     * server, which can be one they run themselves.
+     */
+    fun translateWithLibreTranslate(
+        lyrics: List<LyricsEntry>,
+        targetLanguage: String,
+        mode: String,
+        serverUrl: String,
+        apiKey: String = "",
+        sourceLanguage: String = "auto",
+        scope: CoroutineScope,
+        songId: String = "",
+        database: MusicDatabase? = null,
+    ) {
+        translationJob?.cancel()
+        _status.value = TranslationStatus.Translating
+        lyrics.forEach { it.translatedTextFlow.value = null }
+
+        translationJob = scope.launchTranslation {
+            val indexed = lyrics.mapIndexedNotNull { index, entry ->
+                if (entry.text.isNotBlank()) index to entry else null
+            }
+            if (indexed.isEmpty()) {
+                _status.value = TranslationStatus.Idle
+                return@launchTranslation
+            }
+
+            val translated = LibreTranslateEngine.translate(
+                lines = indexed.map { it.second.text },
+                targetLanguage = targetLanguage,
+                serverUrl = serverUrl,
+                apiKey = apiKey,
+                sourceLanguage = sourceLanguage.ifBlank { "auto" },
+            )
+            if (translated == null) {
+                _status.value = TranslationStatus.Error("LibreTranslate server didn't answer")
+                return@launchTranslation
+            }
+
+            indexed.forEachIndexed { idx, (originalIndex, entry) ->
+                lyrics[originalIndex].translatedTextFlow.value = translated.getOrNull(idx)
+                    ?.takeUnless { it.trim().equals(entry.text.trim(), ignoreCase = true) }
+            }
+            _hasActiveTranslations.value = true
+            _status.value = TranslationStatus.Success
+
+            val lyricsText = indexed.joinToString("\n") { it.second.text }
+            val tag = languageTag(sourceLanguage, targetLanguage)
+            translationCache[getCacheKey(lyricsText, mode, tag)] = translated
+
+            if (songId.isNotBlank() && database != null) {
+                try {
+                    val current = database.lyrics(songId).first()
+                    if (current != null) {
+                        database.query {
+                            upsert(
+                                current.copy(
+                                    translatedLyrics = translated.joinToString("\n"),
+                                    translationLanguage = tag,
+                                    translationMode = mode,
+                                ),
+                            )
+                        }
+                        _translationSaved.tryEmit(Unit)
+                    }
+                } catch (e: Exception) {
+                    Timber.e(e, "Failed to persist LibreTranslate translations")
+                }
+            }
+        }
+    }
+
     /** shows the video's own uploaded translation when youtube has one in the target language; false when it doesn't, so the caller translates the usual way */
     suspend fun translateWithYouTubeCaptions(
         lyrics: List<LyricsEntry>,
