@@ -21,7 +21,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import timber.log.Timber
-
 /**
  * The phone half of the Wear companion. The watch sends short command messages; this service
  * answers by publishing now-playing as a DataItem, which Wear delivers to every connected watch.
@@ -30,7 +29,7 @@ import timber.log.Timber
  */
 @AndroidEntryPoint
 class WearBridgeService : WearableListenerService() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val main = Handler(Looper.getMainLooper())
 
     override fun onCreate() {
