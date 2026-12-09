@@ -8,6 +8,7 @@ import java.io.File
 enum class CloudKind(val label: String) {
     Dropbox("Dropbox"),
     OneDrive("OneDrive"),
+    GoogleDrive("Google Drive"),
     WebDav("WebDAV"),
 }
 

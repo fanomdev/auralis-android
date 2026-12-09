@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.link.DeviceKind
+import com.mochyy.mochymusic.link.party.PartyClient
 import com.mochyy.mochymusic.link.phone.PhoneLinkHost
 import com.mochyy.mochymusic.link.phone.PhonePairing
 import com.mochyy.mochymusic.link.remote.RemoteControl
@@ -63,18 +64,25 @@ interface DevicesEntryPoint {
     fun remoteControl(): RemoteControl
 
     fun phonePairing(): PhonePairing
+
+    fun partyClient(): PartyClient
 }
 
-// the phone's link to its devices, its remote and its own pairing code, for sheets that live outside hilt's view models
+// the phone's link to its devices, its remote, its own pairing code and Listen Together, for sheets that live outside hilt's view models
 @Immutable
-class DevicesLink(val host: PhoneLinkHost, val remote: RemoteControl, val pairing: PhonePairing)
+class DevicesLink(
+    val host: PhoneLinkHost,
+    val remote: RemoteControl,
+    val pairing: PhonePairing,
+    val party: PartyClient,
+)
 
 @Composable
 fun rememberDevicesLink(): DevicesLink {
     val context = LocalContext.current.applicationContext
     return remember {
         val entry = EntryPointAccessors.fromApplication(context, DevicesEntryPoint::class.java)
-        DevicesLink(entry.phoneLinkHost(), entry.remoteControl(), entry.phonePairing())
+        DevicesLink(entry.phoneLinkHost(), entry.remoteControl(), entry.phonePairing(), entry.partyClient())
     }
 }
 

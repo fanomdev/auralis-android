@@ -30,8 +30,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "music.fanom.auralis"
         minSdk = 24
         targetSdk = 37
-        versionCode = 76
-        versionName = "8.5.3 build#1315"
+        versionCode = 77
+        versionName = "8.5.4 build#1316"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -140,6 +140,15 @@ extensions.configure<ApplicationExtension> {
         val oneDriveClientId = localProperties.getProperty("ONEDRIVE_CLIENT_ID") ?: System.getenv("ONEDRIVE_CLIENT_ID") ?: ""
         buildConfigField("String", "DROPBOX_APP_KEY", "\"$dropboxAppKey\"")
         buildConfigField("String", "ONEDRIVE_CLIENT_ID", "\"$oneDriveClientId\"")
+
+        // The Google OAuth "Desktop app" client Google Drive backups sign in through. A blank one can
+        // still be filled in from the backup page, so a build without secrets keeps the option usable.
+        val googleDriveClientId = localProperties.getProperty("GOOGLE_DRIVE_CLIENT_ID")
+            ?: System.getenv("GOOGLE_DRIVE_CLIENT_ID") ?: ""
+        val googleDriveClientSecret = localProperties.getProperty("GOOGLE_DRIVE_CLIENT_SECRET")
+            ?: System.getenv("GOOGLE_DRIVE_CLIENT_SECRET") ?: ""
+        buildConfigField("String", "GOOGLE_DRIVE_CLIENT_ID", "\"$googleDriveClientId\"")
+        buildConfigField("String", "GOOGLE_DRIVE_CLIENT_SECRET", "\"$googleDriveClientSecret\"")
 
 //add nightly build label support
         val isNightly = project.hasProperty("nightly") && project.property("nightly") == "true"

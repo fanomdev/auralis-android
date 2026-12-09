@@ -35,13 +35,28 @@ internal enum class OAuthApp(
         tokenUrl = "https://login.microsoftonline.com/common/oauth2/v2.0/token",
         redirectUri = "mochy-backup://onedrive",
     ),
+    // Google only lets a custom scheme come back to an Android app that registered it with the
+    // client id, which a build without one can't. A desktop client's loopback address is allowed
+    // for any port, so sign-in listens there instead of on a mochy:// link.
+    GoogleDrive(
+        CloudKind.GoogleDrive,
+        authorizeUrl = "https://accounts.google.com/o/oauth2/v2/auth",
+        tokenUrl = "https://oauth2.googleapis.com/token",
+        redirectUri = "http://127.0.0.1:$GoogleLoopbackPort/oauth2/google",
+    ),
     ;
 
     val clientId: String
         get() = when (this) {
             Dropbox -> BuildConfig.DROPBOX_APP_KEY
             OneDrive -> BuildConfig.ONEDRIVE_CLIENT_ID
+            GoogleDrive -> GoogleClientConfig.clientId
         }
+
+    // only Google's desktop clients want one, and it isn't a secret people have to keep: it just
+    // names the app in the token call
+    private val clientSecret: String
+        get() = if (this == GoogleDrive) GoogleClientConfig.clientSecret else ""
 
     val isConfigured: Boolean get() = clientId.isNotBlank()
 
@@ -57,6 +72,12 @@ internal enum class OAuthApp(
             // offline hands out a refresh token, so backups keep going after the 4 hour access token runs out
             Dropbox -> builder.appendQueryParameter("token_access_type", "offline")
             OneDrive -> builder.appendQueryParameter("scope", OneDriveScope).appendQueryParameter("prompt", "select_account")
+            GoogleDrive -> builder
+                .appendQueryParameter("scope", GoogleScope)
+                .appendQueryParameter("access_type", "offline")
+                // consent every time, or Google only sends a refresh token the very first sign-in
+                .appendQueryParameter("prompt", "consent")
+                .appendQueryParameter("include_granted_scopes", "true")
         }
         return builder.build()
     }
@@ -88,6 +109,10 @@ internal enum class OAuthApp(
                 .url("https://graph.microsoft.com/v1.0/me")
                 .header("Authorization", "Bearer $accessToken")
                 .build()
+            GoogleDrive -> Request.Builder()
+                .url("https://www.googleapis.com/oauth2/v3/userinfo")
+                .header("Authorization", "Bearer $accessToken")
+                .build()
         }
         val reply = CloudHttp.text(request)
         check(reply.ok)
@@ -95,27 +120,34 @@ internal enum class OAuthApp(
         when (this) {
             Dropbox -> json.optString("email").ifEmpty { json.optJSONObject("name")?.optString("display_name").orEmpty() }
             OneDrive -> json.optString("mail").ifEmpty { json.optString("userPrincipalName") }.ifEmpty { json.optString("displayName") }
+            GoogleDrive -> json.optString("email").ifEmpty { json.optString("name") }
         }
     }.getOrNull()?.takeIf { it.isNotBlank() } ?: kind.label
 
-    /** tells dropbox to forget the token on sign out; microsoft has nothing like it, its tokens just run out */
+    /** tells dropbox and google to forget the token on sign out; microsoft has nothing like it, its tokens just run out */
     suspend fun revoke(accessToken: String) {
-        if (this != Dropbox || accessToken.isEmpty()) return
-        runCatching {
-            CloudHttp.text(
-                Request.Builder()
-                    .url("https://api.dropboxapi.com/2/auth/token/revoke")
-                    .header("Authorization", "Bearer $accessToken")
-                    .post(ByteArray(0).toRequestBody(null))
-                    .build(),
-            )
+        if (accessToken.isEmpty()) return
+        val request = when (this) {
+            Dropbox -> Request.Builder()
+                .url("https://api.dropboxapi.com/2/auth/token/revoke")
+                .header("Authorization", "Bearer $accessToken")
+                .post(ByteArray(0).toRequestBody(null))
+                .build()
+            GoogleDrive -> Request.Builder()
+                .url("https://oauth2.googleapis.com/revoke?token=$accessToken")
+                .post(ByteArray(0).toRequestBody(null))
+                .build()
+            OneDrive -> return
         }
+        runCatching { CloudHttp.text(request) }
     }
 
     private suspend fun token(rejected: CloudProblem, vararg fields: Pair<String, String>): OAuthTokens {
         val form = FormBody.Builder().add("client_id", clientId)
         fields.forEach { (name, value) -> form.add(name, value) }
         if (this == OneDrive) form.add("scope", OneDriveScope)
+        // google's desktop clients expect their secret named here too; it only labels the app
+        if (this == GoogleDrive && clientSecret.isNotBlank()) form.add("client_secret", clientSecret)
         val reply = CloudHttp.text(Request.Builder().url(tokenUrl).post(form.build()).build())
         if (reply.code == 400 || reply.code == 401) throw CloudException(rejected)
         if (!reply.ok) CloudHttp.fail(reply.code)
@@ -133,9 +165,16 @@ internal enum class OAuthApp(
         // the app folder only: mochy sees its own backups and nothing else in the user's onedrive
         private const val OneDriveScope = "offline_access User.Read Files.ReadWrite.AppFolder"
 
+        // the hidden app data folder, plus who signed in so the backup page can show their address
+        private const val GoogleScope =
+            "https://www.googleapis.com/auth/drive.appdata openid email"
+
         fun of(kind: CloudKind): OAuthApp? = entries.find { it.kind == kind }
     }
 }
+
+/** where google's desktop-client sign-in comes back to on this phone; a desktop client may use any loopback port */
+internal const val GoogleLoopbackPort = 47_811
 
 /** keeps a signed-in cloud's access token fresh: renewed a little before it runs out, and once more if the cloud turns it down */
 internal class OAuthSession(private val app: OAuthApp, private val store: CloudAccountStore) {

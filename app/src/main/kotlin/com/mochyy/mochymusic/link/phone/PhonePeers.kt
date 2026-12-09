@@ -9,6 +9,7 @@ import com.mochyy.mochymusic.link.LinkIdentity
 import com.mochyy.mochymusic.link.LinkWire
 import com.mochyy.mochymusic.link.discoverPeers
 import kotlinx.coroutines.CoroutineScope
+import org.json.JSONObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -77,7 +78,11 @@ internal class PhonePeers(
         LinkWire.get(url, LinkCredentials(LinkIdentity.id(context), peer.key)).use { response ->
             when (response.code) {
                 200 -> {
-                    host.markLive(peer, address, port)
+                    // the peer also says whether it is hosting Listen Together, so it can be offered in the sheet
+                    val party = runCatching {
+                        JSONObject(response.body.string()).optBoolean("party")
+                    }.getOrDefault(false)
+                    host.markLive(peer, address, port, party = party)
                     true
                 }
                 // the other phone unlinked this one while they were apart

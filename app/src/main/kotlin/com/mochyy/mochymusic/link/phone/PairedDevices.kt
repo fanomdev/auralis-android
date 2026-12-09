@@ -55,6 +55,8 @@ data class LiveDevice(
     val port: Int,
     val key: String,
     val seenAt: Long,
+    // the device is hosting a Listen Together session right now
+    val party: Boolean = false,
 )
 
 // paired devices as json in shared preferences (the keys sealed), so the boot receiver can read them without hilt

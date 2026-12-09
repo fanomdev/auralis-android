@@ -9,6 +9,8 @@
     <string name="backup_group_where">Back up to</string>
     <string name="backup_dropbox_desc">Sign in with your Dropbox account</string>
     <string name="backup_onedrive_desc">Sign in with your Microsoft account</string>
+    <string name="backup_google_desc">Sign in with your Google account</string>
+    <string name="backup_google_set_up">Set up Google Drive</string>
     <string name="backup_webdav_desc">Nextcloud, pCloud, Koofr, a NAS and more</string>
     <string name="backup_not_set_up">Not set up in this build</string>
     <string name="backup_signed_in_as">Signed in as %1$s</string>
@@ -81,6 +83,13 @@
     <string name="webdav_password_hint">Your password, or an app password</string>
     <string name="webdav_connect">Connect</string>
     <string name="webdav_connecting">Checking…</string>
+
+    <!-- the google drive setup sheet -->
+    <string name="backup_google_setup_title">Connect Google Drive</string>
+    <string name="backup_google_setup_body">Google needs an OAuth client from your own Google Cloud project, made for a Desktop app. Add your Google account as a test user, then paste the client ID and secret here. Backups go into Auralis\'s own hidden app folder; the rest of your Drive stays private.</string>
+    <string name="backup_google_client_id">Client ID</string>
+    <string name="backup_google_client_secret">Client secret</string>
+    <string name="backup_google_save">Save and sign in</string>
 
     <!-- what went wrong -->
     <string name="cloud_problem_offline">Couldn\'t reach the cloud. Check your connection and try again.</string>

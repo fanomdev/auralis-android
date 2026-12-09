@@ -40,6 +40,13 @@ class CloudSignIn @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val pendingFile = File(context.noBackupFilesDir, PendingName)
 
+    // google's desktop-client sign-in comes back to a loopback address instead of a mochy:// link
+    private var loopback: java.net.ServerSocket? = null
+
+    init {
+        GoogleClientConfig.load(context)
+    }
+
     private val _login = MutableStateFlow<CloudLogin>(CloudLogin.Idle)
     val login: StateFlow<CloudLogin> = _login.asStateFlow()
 
@@ -50,6 +57,8 @@ class CloudSignIn @Inject constructor(
         val app = requireNotNull(OAuthApp.of(kind)) { "$kind doesn't sign in through the browser" }
         val state = Pkce.randomCode(24)
         val verifier = Pkce.randomCode(64)
+        // google refuses a custom scheme it never registered, so a desktop client's loopback address is used instead
+        if (app == OAuthApp.GoogleDrive && !startLoopback()) throw CloudException(CloudProblem.Busy)
         withContext(Dispatchers.IO) {
             pendingFile.writeText(
                 JSONObject()
@@ -71,6 +80,7 @@ class CloudSignIn @Inject constructor(
 
     /** back from the browser without an answer, the page goes back to its sign-in rows */
     fun cancelWaiting() {
+        stopLoopback()
         if (_login.value is CloudLogin.InBrowser) {
             _login.value = CloudLogin.Idle
             scope.launch { runCatching { pendingFile.delete() } }
@@ -79,6 +89,55 @@ class CloudSignIn @Inject constructor(
 
     fun dismissProblem() {
         if (_login.value is CloudLogin.Failed) _login.value = CloudLogin.Idle
+    }
+
+    /**
+     * Listens on 127.0.0.1 for google's answer. A desktop client may come back to any loopback
+     * port, which is what makes this work without a client id registered to this app's scheme.
+     */
+    private fun startLoopback(): Boolean {
+        stopLoopback()
+        return runCatching {
+            val socket = java.net.ServerSocket()
+            socket.reuseAddress = true
+            socket.bind(java.net.InetSocketAddress("127.0.0.1", GoogleLoopbackPort))
+            loopback = socket
+            scope.launch {
+                try {
+                    socket.accept().use { client ->
+                        client.soTimeout = 15_000
+                        val reader = client.getInputStream().bufferedReader()
+                        // "GET /oauth2/google?code=…&state=… HTTP/1.1"
+                        val target = reader.readLine().orEmpty().split(' ').getOrNull(1).orEmpty()
+                        val query = target.substringAfter('?', "")
+                        val page = "<!doctype html><meta name=viewport content=\"width=device-width\">" +
+                            "<body style=\"font-family:sans-serif;background:#111;color:#eee;padding:40px;text-align:center\">" +
+                            "<h2>Signed in</h2><p>You can close this page and go back to Auralis.</p></body>"
+                        val bytes = page.toByteArray(Charsets.UTF_8)
+                        client.getOutputStream().apply {
+                            write(
+                                ("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n" +
+                                    "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray(Charsets.UTF_8),
+                            )
+                            write(bytes)
+                            flush()
+                        }
+                        if (query.isNotBlank()) handleRedirect(Uri.parse("mochy-backup://google?$query"))
+                    }
+                } catch (_: Exception) {
+                    // the browser never came back, or the wait was cancelled
+                } finally {
+                    stopLoopback()
+                }
+            }
+            true
+        }.getOrDefault(false)
+    }
+
+    private fun stopLoopback() {
+        val socket = loopback ?: return
+        loopback = null
+        runCatching { socket.close() }
     }
 
     private suspend fun finish(redirect: Uri) {

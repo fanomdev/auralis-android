@@ -56,6 +56,10 @@ class CloudBackupManager @Inject constructor(
     private val busy = Mutex()
     private val device = BackupNames.thisDevice(Build.MODEL)
 
+    init {
+        GoogleClientConfig.load(context)
+    }
+
     private val _step = MutableStateFlow<CloudBackupStep>(CloudBackupStep.Idle)
     val step: StateFlow<CloudBackupStep> = _step.asStateFlow()
 
@@ -212,6 +216,7 @@ class CloudBackupManager @Inject constructor(
     private fun cloudFor(account: CloudAccount): BackupCloud = when (account.kind) {
         CloudKind.Dropbox -> DropboxCloud(OAuthSession(OAuthApp.Dropbox, accounts))
         CloudKind.OneDrive -> OneDriveCloud(OAuthSession(OAuthApp.OneDrive, accounts))
+        CloudKind.GoogleDrive -> GoogleDriveCloud(OAuthSession(OAuthApp.GoogleDrive, accounts))
         CloudKind.WebDav -> WebDavCloud(account)
     }
 

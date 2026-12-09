@@ -30,14 +30,23 @@ internal object CloudHttp {
             .build()
     }
 
-    class Reply(val code: Int, val body: String) {
+    class Reply(val code: Int, val body: String, val headers: Map<String, String> = emptyMap()) {
         val ok: Boolean get() = code in 200..299
+
+        fun header(name: String): String? = headers[name.lowercase()]
     }
 
     /** the caller closes the response, so a download can stream straight into a file */
     suspend fun send(request: Request): Response = client.newCall(request).await()
 
-    suspend fun text(request: Request): Reply = send(request).use { Reply(it.code, it.body.string()) }
+    suspend fun text(request: Request): Reply = send(request).use { response ->
+        Reply(
+            response.code,
+            response.body.string(),
+            // only a few replies need a header back, like drive's upload address
+            response.headers.names().associate { it.lowercase() to response.headers[it].orEmpty() },
+        )
+    }
 
     /** the codes every cloud shares; anything else means the cloud itself is having a bad moment */
     fun problemOf(code: Int): CloudProblem = when (code) {

@@ -72,6 +72,14 @@ class CloudBackupViewModel @Inject constructor(
 
     fun isConfigured(kind: CloudKind): Boolean = kind == CloudKind.WebDav || signIn.isConfigured(kind)
 
+    fun googleClientId(): String = com.mochyy.mochymusic.backup.GoogleClientConfig.clientId
+
+    fun googleClientSecret(): String = com.mochyy.mochymusic.backup.GoogleClientConfig.clientSecret
+
+    fun configureGoogleDrive(clientId: String, secret: String) {
+        com.mochyy.mochymusic.backup.GoogleClientConfig.save(context, clientId, secret)
+    }
+
     suspend fun loginUri(kind: CloudKind): Uri = signIn.loginUri(kind)
 
     fun cancelWaiting() = signIn.cancelWaiting()

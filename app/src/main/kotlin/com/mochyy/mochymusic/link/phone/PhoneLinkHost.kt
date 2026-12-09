@@ -23,6 +23,7 @@ import com.mochyy.mochymusic.link.LinkPlayer
 import com.mochyy.mochymusic.link.LinkRequest
 import com.mochyy.mochymusic.link.LinkResponse
 import com.mochyy.mochymusic.link.LinkWire
+import com.mochyy.mochymusic.link.party.PartySession
 import com.mochyy.mochymusic.playback.DownloadUtil
 import com.mochyy.mochymusic.utils.dataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -56,6 +57,8 @@ class PhoneLinkHost @Inject constructor(
     // lazy so bringing up the link server doesn't eagerly boot ExoPlayer's DownloadManager and cache
     downloadUtil: dagger.Lazy<DownloadUtil>,
     @ApplicationScope private val scope: CoroutineScope,
+    // the host half of Listen Together, shared with the sheet that starts it
+    val party: PartySession,
 ) {
     private val prefs = context.getSharedPreferences(PairedDeviceStore.Prefs, Context.MODE_PRIVATE)
     private val lock = Any()
@@ -381,9 +384,9 @@ class PhoneLinkHost @Inject constructor(
     }
 
     // the device is around at this address: told by its hello, or by answering ours
-    internal fun markLive(device: PairedDevice, host: String, port: Int, now: Long = System.currentTimeMillis()) {
+    internal fun markLive(device: PairedDevice, host: String, port: Int, now: Long = System.currentTimeMillis(), party: Boolean = false) {
         val wasAround = liveDevice(device.id, now) != null
-        val live = LiveDevice(device.id, device.name, device.kind, host, port, device.key, now)
+        val live = LiveDevice(device.id, device.name, device.kind, host, port, device.key, now, party)
         _live.update { it + (device.id to live) }
         if (!device.kind.isTv && (device.host != host || device.port != port)) update(device.id) { it.copy(host = host, port = port) }
         if (wasAround) return
@@ -438,6 +441,13 @@ class PhoneLinkHost @Inject constructor(
                 }
                 LinkResponse.json("{}")
             }
+            // listen together: a paired device asks what this one is playing, and the time it is there
+            request.path == "/party" -> {
+                party.heard(device.id)
+                LinkResponse.json(party.stateJson().toString())
+            }
+            request.path == "/party/time" ->
+                LinkResponse.json(JSONObject().put("t", System.currentTimeMillis()).toString())
             request.path == "/unlink" && request.method == "POST" -> {
                 forget(device.id)
                 LinkResponse.json("{}")
@@ -463,6 +473,7 @@ class PhoneLinkHost @Inject constructor(
             .put("rev", revision.get())
             .put("mirror", device.mirrorLibrary)
             .put("stream", device.streamLocal)
+            .put("party", party.active.value)
             .put("port", this.port)
         if (device.kind.isTv && device.mirrorLibrary) json.put("lib", libraryMark())
         return LinkResponse.json(json.toString())

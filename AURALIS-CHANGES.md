@@ -5,6 +5,7 @@ maintained by Fanom Dev (github.com/fanomdev).
 
 ## Changed
 
+- **8.5.4:** Listen Together — one paired phone hosts what it is playing and the others follow the same song at the same second over the LAN; Google Drive backup into the hidden app data folder, with a bring-your-own OAuth client setup when the build ships without one.
 - App label, About screen and strings in all bundled locales: new brand name Auralis,
   tagline "Music without limits."
 - Launcher, splash and monochrome marks redrawn as an "A" glyph; legacy launcher

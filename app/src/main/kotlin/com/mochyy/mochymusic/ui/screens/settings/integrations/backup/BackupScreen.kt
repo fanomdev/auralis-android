@@ -32,6 +32,7 @@ import com.mochyy.mochymusic.backup.CloudAccount
 import com.mochyy.mochymusic.backup.CloudBackupStep
 import com.mochyy.mochymusic.backup.CloudKind
 import com.mochyy.mochymusic.backup.CloudLogin
+import com.mochyy.mochymusic.backup.CloudProblem
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.SettingsGroup
@@ -50,7 +51,7 @@ import kotlinx.coroutines.launch
 const val BackupRoute = "integrations_settings/backup"
 
 // onedrive stays off the page until its microsoft app is registered, the code behind it is ready
-private val ShownClouds = listOf(CloudKind.Dropbox, CloudKind.WebDav)
+private val ShownClouds = listOf(CloudKind.Dropbox, CloudKind.GoogleDrive, CloudKind.WebDav)
 
 @Composable
 fun BackupScreen(
@@ -110,8 +111,26 @@ fun BackupScreen(
             openWebDav()
             return
         }
+        // a build with no google client still lets the person bring their own
+        if (kind == CloudKind.GoogleDrive && !viewModel.isConfigured(kind)) {
+            var sheet: PopupSheetHandle? = null
+            sheet = overlay.showWithHandle {
+                GoogleDriveSetupContent(
+                    viewModel = viewModel,
+                    onConfigured = {
+                        sheet?.dismiss()
+                        signIn(CloudKind.GoogleDrive)
+                    },
+                )
+            }
+            return
+        }
         scope.launch {
-            val uri = viewModel.loginUri(kind)
+            val uri = runCatching { viewModel.loginUri(kind) }.getOrElse {
+                Toast.makeText(context, viewModel.messageOf(CloudProblem.Busy), Toast.LENGTH_LONG).show()
+                viewModel.cancelWaiting()
+                return@launch
+            }
             try {
                 context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } catch (e: ActivityNotFoundException) {
@@ -175,18 +194,21 @@ private fun CloudGroup(
                 login is CloudLogin.Finishing && login.kind == kind -> stringResource(R.string.backup_finishing_sign_in)
                 connected && kind == CloudKind.WebDav -> stringResource(R.string.backup_webdav_connected, account?.name.orEmpty())
                 connected -> stringResource(R.string.backup_signed_in_as, account?.name.orEmpty())
+                kind == CloudKind.GoogleDrive && !configured -> stringResource(R.string.backup_google_set_up)
                 !configured -> stringResource(R.string.backup_not_set_up)
                 else -> stringResource(
                     when (kind) {
                         CloudKind.Dropbox -> R.string.backup_dropbox_desc
                         CloudKind.OneDrive -> R.string.backup_onedrive_desc
+                        CloudKind.GoogleDrive -> R.string.backup_google_desc
                         CloudKind.WebDav -> R.string.backup_webdav_desc
                     },
                 )
             },
             icon = painterResource(if (kind == CloudKind.WebDav) R.drawable.storage else R.drawable.cloud),
             iconShape = CircleShape,
-            enabled = configured,
+            // google is tappable even before a client is set, since it asks for one instead of hiding
+            enabled = configured || kind == CloudKind.GoogleDrive,
             // tapping the connected one signs in again, to switch accounts or fix a login that stopped working
             onClick = { onSignIn(kind) },
             trailingContent = if (connected) {

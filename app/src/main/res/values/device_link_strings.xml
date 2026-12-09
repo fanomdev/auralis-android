@@ -25,6 +25,24 @@
     <string name="devices_kind_car">Car</string>
     <string name="devices_kind_computer">Computer</string>
 
+    <!-- listen together: one phone plays, the paired phones follow the same song and second -->
+    <string name="party_group">Listen Together</string>
+    <string name="party_start">Listen Together</string>
+    <string name="party_start_detail">Play the same song, at the same second, on your paired phones</string>
+    <string name="party_start_action">Start</string>
+    <string name="party_need_player">Open the player first, then start a session</string>
+    <string name="party_you_are_hosting">You\'re hosting</string>
+    <string name="party_nothing_playing">Nothing is playing yet</string>
+    <string name="party_stop">Stop</string>
+    <string name="party_join">Join %1$s</string>
+    <string name="party_join_detail">Hear the same song, in step</string>
+    <string name="party_join_action">Join</string>
+    <string name="party_listening_with">Listening with %1$s</string>
+    <string name="party_joining">Joining…</string>
+    <string name="party_leave">Leave</string>
+    <string name="party_detail">%1$s · hosted by %2$s</string>
+    <string name="party_detail_listeners">%1$s · %2$d listening</string>
+
     <!-- one device's own sheet -->
     <string name="devices_ok">OK</string>
     <string name="devices_remote_control">Enable remote control</string>

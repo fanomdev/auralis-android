@@ -130,6 +130,9 @@ private fun ColumnScope.DeviceIntegrationContent(link: DevicesLink) {
         AddDevicesBox(full = devices.size >= PhoneLinkHost.MaxDevices) { sheets.showAddDevice(link) }
 
         Spacer(Modifier.height(22.dp))
+        ListenTogetherCard(link, around.values.toList())
+
+        Spacer(Modifier.height(22.dp))
         GroupLabel(stringResource(R.string.devices_options).uppercase())
         Card {
             ToggleRow(
