@@ -5,6 +5,7 @@ maintained by Fanom Dev (github.com/fanomdev).
 
 ## Changed
 
+- **8.5.7:** AI features — SandBase-backed infinite radio and optional DJ voice (bring-your-own key, sealed on device), Unhear, taste genome export/import, time-travel queue and a hearing-test EQ; README credits Mochy Music by realidkroo alongside ViviMusic and Metrolist.
 - **8.5.6:** More launcher shortcuts (Resume, Play liked, Play last), a one-tap Play liked widget, Smart playlists (rule-built live playlists over your library), and AI DJ (natural-language picks from your own songs; keyless on-device matching or an OpenRouter key).
 - **8.5.5:** Listen Together guest queue (QR, browser-only guests), Wear OS companion app and now-playing tile, and an optional self-hosted LibreTranslate engine for lyrics.
 - **8.5.4:** Listen Together — one paired phone hosts what it is playing and the others follow the same song at the same second over the LAN; Google Drive backup into the hidden app data folder, with a bring-your-own OAuth client setup when the build ships without one.

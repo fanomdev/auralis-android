@@ -30,8 +30,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "music.fanom.auralis"
         minSdk = 24
         targetSdk = 37
-        versionCode = 79
-        versionName = "8.5.6 build#1318"
+        versionCode = 80
+        versionName = "8.5.7 build#1319"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
