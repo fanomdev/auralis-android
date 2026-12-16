@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 
@@ -969,6 +970,16 @@ val LyricsRomanizeAsMainKey = booleanPreferencesKey("lyricsRomanizeAsMain")
 val LyricsRomanizeCyrillicByLineKey = booleanPreferencesKey("lyricsRomanizeCyrillicByLine")
 val TranslateLyricsKey = booleanPreferencesKey("translateLyrics")
 val OpenRouterApiKey = stringPreferencesKey("openRouterApiKey")
+// SandBase key: typed by the user in Settings, sealed on disk by SecretPreferences. Never in source.
+val SandbaseApiKey = stringPreferencesKey("sandbaseApiKey")
+val SandbaseModelKey = stringPreferencesKey("sandbaseModel")
+val SandbaseVoiceKey = stringPreferencesKey("sandbaseVoice")
+// songs the user asked the app to stop learning from ("Unhear")
+val UnheardSongIdsKey = stringSetPreferencesKey("unheardSongIds")
+// taste genome: liked ids the user chose to carry between libraries
+val GenomeLikedIdsKey = stringSetPreferencesKey("genomeLikedIds")
+// saved queue snapshots for the time-travel queue
+val TimeTravelSnapshotsKey = stringPreferencesKey("timeTravelSnapshots")
 val AiProviderKey = stringPreferencesKey("aiProvider")
 val OpenRouterBaseUrlKey = stringPreferencesKey("openRouterBaseUrl")
 val OpenRouterModelKey = stringPreferencesKey("openRouterModel")

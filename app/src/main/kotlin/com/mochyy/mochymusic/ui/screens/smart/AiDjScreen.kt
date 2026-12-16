@@ -43,6 +43,8 @@ import com.mochyy.mochymusic.constants.AiDjGeminiKey
 import com.mochyy.mochymusic.constants.OpenRouterApiKey
 import com.mochyy.mochymusic.constants.OpenRouterBaseUrlKey
 import com.mochyy.mochymusic.constants.OpenRouterModelKey
+import com.mochyy.mochymusic.constants.SandbaseApiKey
+import com.mochyy.mochymusic.constants.UnheardSongIdsKey
 import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.extensions.metadata
 import com.mochyy.mochymusic.extensions.toMediaItem
@@ -64,6 +66,8 @@ fun AiDjScreen(navController: NavController) {
     val (geminiKey, setGeminiKey) = rememberPreference(AiDjGeminiKey, defaultValue = "")
     val (baseUrl) = rememberPreference(OpenRouterBaseUrlKey, defaultValue = "https://openrouter.ai/api/v1")
     val (model) = rememberPreference(OpenRouterModelKey, defaultValue = "")
+    val (sandbaseKey, setSandbaseKey) = rememberPreference(SandbaseApiKey, defaultValue = "")
+    val (unheard) = rememberPreference(UnheardSongIdsKey, defaultValue = emptySet<String>())
 
     var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
     LaunchedEffect(database) { database?.songsByRowIdAsc()?.collect { songs = it } }
@@ -92,15 +96,15 @@ fun AiDjScreen(navController: NavController) {
         scope.launch {
             val picks = AiDj.pick(
                 query = prompt,
-                library = songs,
+                library = songs.filterNot { it.id in unheard },
                 seed = seed,
-                apiKey = apiKey,
-                baseUrl = baseUrl,
-                model = model,
+                apiKey = if (sandbaseKey.isNotBlank()) sandbaseKey else apiKey,
+                baseUrl = if (sandbaseKey.isNotBlank()) com.mochyy.mochymusic.smart.Sandbase.BaseUrl else baseUrl,
+                model = if (sandbaseKey.isNotBlank()) com.mochyy.mochymusic.smart.Sandbase.DefaultModel else model,
                 geminiApiKey = geminiKey,
             )
             result = picks
-            usedAi = geminiKey.isNotBlank() || apiKey.isNotBlank()
+            usedAi = geminiKey.isNotBlank() || apiKey.isNotBlank() || sandbaseKey.isNotBlank()
             busy = false
         }
     }
@@ -123,8 +127,9 @@ fun AiDjScreen(navController: NavController) {
         Text(
             when {
                 geminiKey.isNotBlank() -> "Choosing with Gemini, on-device scorer as backup"
+                sandbaseKey.isNotBlank() -> "Choosing with SandBase, on-device scorer as backup"
                 apiKey.isNotBlank() -> "Choosing with an AI model, on-device scorer as backup"
-                else -> "Choosing on-device. Paste a Gemini or OpenRouter key below for sharper picks."
+                else -> "Choosing on-device. Paste a key below for sharper picks."
             },
             color = Color.White.copy(alpha = 0.4f), fontSize = 11.sp,
         )
@@ -139,6 +144,21 @@ fun AiDjScreen(navController: NavController) {
             visualTransformation = PasswordVisualTransformation(),
             decorationBox = { inner ->
                 if (geminiKey.isEmpty()) Text("Gemini API key (optional)", color = Color.White.copy(alpha = 0.35f), fontSize = 12.sp)
+                inner()
+            },
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).padding(4.dp),
+        )
+        Spacer(Modifier.height(14.dp))
+
+        BasicTextField(
+            value = sandbaseKey,
+            onValueChange = setSandbaseKey,
+            singleLine = true,
+            textStyle = TextStyle(color = Color.White, fontSize = 12.sp),
+            cursorBrush = SolidColor(Color.White),
+            visualTransformation = PasswordVisualTransformation(),
+            decorationBox = { inner ->
+                if (sandbaseKey.isEmpty()) Text("SandBase API key (optional)", color = Color.White.copy(alpha = 0.35f), fontSize = 12.sp)
                 inner()
             },
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).padding(4.dp),

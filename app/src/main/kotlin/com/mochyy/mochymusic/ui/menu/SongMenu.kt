@@ -348,6 +348,21 @@ fun SongMenu(
                         onClick = { showChoosePlaylistDialog = true }
                     ),
                     Material3MenuItemData(
+                        title = { Text("Unhear this song") },
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.close),
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            scope.launch {
+                                com.mochyy.mochymusic.smart.TasteProfile.unhear(context, database, song.id)
+                                onDismiss()
+                            }
+                        }
+                    ),
+                    Material3MenuItemData(
                         title = { Text(text = stringResource(R.string.share)) },
                         icon = {
                             Icon(

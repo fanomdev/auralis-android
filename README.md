@@ -8,6 +8,8 @@ A sleek, modern Android music player, open source, packed with features and desi
 
 Developed and maintained by [Fanom Dev](https://github.com/fanomdev).
 
+This started out as a fork of **Mochy Music** by [realidkroo](https://github.com/realidkroo) — the original project lives at [github.com/realidkroo/mochy-music](https://github.com/realidkroo/mochy-music).
+
 <p>
 <a href="https://github.com/fanomdev/auralis-android/releases"><img src="https://shieldcn.dev/github/downloads/fanomdev/auralis-android.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=fab387" alt="Downloads"></a>
 <a href="https://github.com/fanomdev/auralis-android/stargazers"><img src="https://shieldcn.dev/github/stars/fanomdev/auralis-android.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=f9e2af" alt="Stars"></a>
@@ -214,10 +216,15 @@ Forks are welcome, that is what open source is for! Just one ask:
 
 - **Keep it free.** Auralis is not monetized and never will be. Please don't put features behind a paywall. A donation page is fine.
 
+<!-- mochy-credit -->
+This project grew out of Mochy Music, created by realidkroo at https://github.com/realidkroo/mochy-music. Please keep that original credit and the upstream notices when you fork.
+<!-- mochy-credit -->
+
 ---
 
 ## These incredible projects made Auralis possible! check them out too :3
 
+- **Mochy Music** by [realidkroo](https://github.com/realidkroo) ([Original repository](https://github.com/realidkroo/mochy-music)) -- The upstream app Auralis was originally forked from.
 - **ViviMusic** by [vivizzz007](https://github.com/vivizzz007) ([Their repo](https://github.com/vivizzz007/vivi-music)) -- For the base app.
 - **Metrolist** by [Mostafa Alagamy](https://github.com/mostafaalagamy) ([Repository](https://github.com/mostafaalagamy/Metrolist)) -- For the base framework.
 - **SimpMusic** by [maxrave-dev](https://github.com/maxrave-dev) ([Repository](https://github.com/maxrave-dev/SimpMusic)) -- For the lyrics API provider.

@@ -1454,6 +1454,11 @@ interface DatabaseDao {
     @Query("DELETE FROM event")
     fun clearListenHistory()
 
+    /** "Unhear": drop one song from listening history without touching the rest. */
+    @Transaction
+    @Query("DELETE FROM event WHERE songId = :songId")
+    suspend fun deleteListenHistoryForSong(songId: String)
+
     @Transaction
     @Query("SELECT * FROM search_history WHERE `query` LIKE :query || '%' ORDER BY id DESC")
     fun searchHistory(query: String = ""): Flow<List<SearchHistory>>

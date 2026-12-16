@@ -810,6 +810,22 @@ fun NavGraphBuilder.navigationBuilder(
     composable(route = "ai_dj") { _ ->
         com.mochyy.mochymusic.ui.screens.smart.AiDjScreen(navController)
     }
+    // Infinite radio: a station that refills from the library and learns from skips
+    composable(route = "infinite_radio") { _ ->
+        com.mochyy.mochymusic.ui.screens.smart.InfiniteRadioScreen(navController)
+    }
+    // Time-travel queue: replay a saved stretch of listening history
+    composable(route = "time_travel") { _ ->
+        com.mochyy.mochymusic.ui.screens.smart.TimeTravelScreen(navController)
+    }
+    // Taste genome: local export/import of the on-device taste profile
+    composable(route = "taste_genome") { _ ->
+        com.mochyy.mochymusic.ui.screens.smart.TasteGenomeScreen(navController)
+    }
+    // Hearing test: build a personal EQ curve from tones you can actually hear
+    composable(route = "hearing_test") { _ ->
+        com.mochyy.mochymusic.ui.screens.audiolab.HearingTestScreen(navController)
+    }
 
     composable(
         route = "auto_playlist/{playlist}",
