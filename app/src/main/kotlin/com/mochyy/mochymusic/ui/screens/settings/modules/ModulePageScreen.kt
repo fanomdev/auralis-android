@@ -84,6 +84,7 @@ import com.mochyy.mochymusic.modules.skin.SkinPage
 import com.mochyy.mochymusic.modules.skin.StackAlign
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.mochyy.mochymusic.playback.sendAddDownload
 import com.mochyy.mochymusic.ui.component.BlurDirection
 import com.mochyy.mochymusic.ui.component.CreatePlaylistDialog
 import com.mochyy.mochymusic.ui.component.GlassPillBackground
@@ -626,7 +627,7 @@ internal fun rememberPageActionRunner(page: PageContext): (ActionTarget) -> Unit
                                     .setCustomCacheKey(song.id)
                                     .setData(song.title.toByteArray())
                                     .build()
-                                DownloadService.sendAddDownload(context, ExoDownloadService::class.java, req, false)
+                                sendAddDownload(context, req)
                             }
                         }
                     }

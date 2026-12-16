@@ -19,6 +19,7 @@ import com.mochyy.mochymusic.link.PhoneFiles
 import com.mochyy.mochymusic.link.discoverPeers
 import com.mochyy.mochymusic.playback.DownloadUtil
 import com.mochyy.mochymusic.playback.ExoDownloadService
+import com.mochyy.mochymusic.playback.sendAddDownload
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -397,7 +398,7 @@ class TvPhoneSync @Inject constructor(
             .setCustomCacheKey(songId)
             .setData(title.toByteArray())
             .build()
-        withContext(Dispatchers.Main) { DownloadService.sendAddDownload(context, ExoDownloadService::class.java, request, false) }
+        withContext(Dispatchers.Main) { sendAddDownload(context, request) }
     }
 
     private fun copyLocalFile(profileId: String, file: PhoneFile) {

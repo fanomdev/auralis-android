@@ -72,6 +72,7 @@ import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.mochyy.mochymusic.playback.sendAddDownload
 import com.mochyy.mochymusic.ui.component.ListDialog
 import com.mochyy.mochymusic.ui.component.LocalBottomSheetPageState
 import com.mochyy.mochymusic.ui.component.Material3MenuGroup
@@ -236,12 +237,7 @@ fun YouTubeSongMenu(
                             .setCustomCacheKey(song.id)
                             .setData(song.title.toByteArray())
                             .build()
-                        DownloadService.sendAddDownload(
-                            context,
-                            ExoDownloadService::class.java,
-                            downloadRequest,
-                            false,
-                        )
+                        sendAddDownload(context, downloadRequest)
                     },
                     onRemove = {
                         DownloadService.sendRemoveDownload(

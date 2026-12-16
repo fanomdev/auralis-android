@@ -199,6 +199,10 @@ enum class AudioQuality {
 // what a download from youtube is saved as; which provider a download comes from is the download order
 val DownloadQualityKey = stringPreferencesKey("downloadQuality")
 
+// the folder finished downloads are also copied into, and whether the first-download choice was shown yet
+val DownloadFolderUriKey = stringPreferencesKey("downloadFolderUri")
+val DownloadLocationAskedKey = booleanPreferencesKey("downloadLocationAsked")
+
 enum class DownloadQuality(val title: String, val description: String) {
     HIGH("High", "The best YouTube has: ~160 kbps Opus"),
     MEDIUM("Medium", "Around 128 kbps, half the space"),

@@ -100,6 +100,11 @@
     <string name="storage_export_folder_playlists" translatable="false">Playlist</string>
     <string name="storage_export_folder_albums" translatable="false">Albums</string>
     <string name="storage_export_folder_liked" translatable="false">Liked songs</string>
+    <string name="download_location_title">Where should downloads be saved?</string>
+    <string name="download_location_message">Downloads stay in Auralis. Keep the normal location, or choose a folder and Auralis will also copy each finished download there.</string>
+    <string name="download_location_normal">Normal</string>
+    <string name="download_location_choose">Choose folder</string>
+    <string name="download_location_folder_failed">Couldn\'t get access to that folder. Try choosing another one.</string>
 
     <!-- moving to a new phone -->
     <string name="storage_transfer_title">Moving to a new phone? Take everything with you</string>

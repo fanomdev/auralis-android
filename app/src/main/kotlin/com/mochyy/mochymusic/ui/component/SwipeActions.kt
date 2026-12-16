@@ -89,6 +89,7 @@ import com.mochyy.mochymusic.extensions.metadata
 import com.mochyy.mochymusic.importer.ImportSource
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.ExoDownloadService
+import com.mochyy.mochymusic.playback.sendAddDownload
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.utils.ShowMediaInfo
 import com.music.innertube.YouTube
@@ -570,7 +571,7 @@ fun downloadSwipeAction(mediaItem: (() -> MediaItem)?): SwipeAction {
                 .setCustomCacheKey(target.mediaId)
                 .setData(title.toByteArray())
                 .build()
-            DownloadService.sendAddDownload(context, ExoDownloadService::class.java, request, false)
+            sendAddDownload(context, request)
             TopToaster.show(text = "${context.getString(R.string.downloading)} ${title.ifBlank { context.getString(R.string.pc_song_fallback) }}", thumbnail = thumb, iconRes = R.drawable.download)
         }
     }

@@ -3204,12 +3204,7 @@ class MusicService :
                                 .setCustomCacheKey(song.id)
                                 .setData(song.title.toByteArray())
                                 .build()
-                        androidx.media3.exoplayer.offline.DownloadService.sendAddDownload(
-                            this@MusicService,
-                            ExoDownloadService::class.java,
-                            downloadRequest,
-                            false
-                        )
+                        sendAddDownload(this@MusicService, downloadRequest)
                     }
                 }
                 currentMediaMetadata.value = player.currentMetadata

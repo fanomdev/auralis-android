@@ -66,6 +66,7 @@ import com.mochyy.mochymusic.modules.skin.TimeKind
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.PlayerConnection
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.mochyy.mochymusic.playback.sendAddDownload
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.player.menu.openModuleTarget
 import com.mochyy.mochymusic.ui.player.rememberMusicVolume
@@ -436,7 +437,7 @@ private fun runControl(
                     .setCustomCacheKey(song.id)
                     .setData(song.title.toByteArray())
                     .build()
-                DownloadService.sendAddDownload(android, ExoDownloadService::class.java, req, false)
+                sendAddDownload(android, req)
             }
         }
         ButtonKind.Pin -> {

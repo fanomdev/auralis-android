@@ -8,6 +8,7 @@
 
 package com.mochyy.mochymusic.ui.screens.playlist
 
+import com.mochyy.mochymusic.playback.sendAddDownload
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -297,7 +298,7 @@ fun toggleSongsDownload(
                 .setCustomCacheKey(song.song.id)
                 .setData(song.song.title.toByteArray())
                 .build()
-            androidx.media3.exoplayer.offline.DownloadService.sendAddDownload(context, service, request, false)
+            sendAddDownload(context, request)
         }
     }
 }

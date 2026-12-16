@@ -28,6 +28,7 @@ import com.mochyy.mochymusic.lyrics.LyricsTranslationHelper
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.PlayerConnection
+import com.mochyy.mochymusic.playback.sendAddDownload
 import com.mochyy.mochymusic.ui.menu.AddToPlaylistDialog
 import com.mochyy.mochymusic.utils.rememberPreference
 import kotlinx.coroutines.flow.flowOf
@@ -93,7 +94,7 @@ class PlayerMenuExtras internal constructor(
             .setCustomCacheKey(song.id)
             .setData(song.title.toByteArray())
             .build()
-        DownloadService.sendAddDownload(context, ExoDownloadService::class.java, request, false)
+        sendAddDownload(context, request)
         toast(context.getString(R.string.ps_extras_downloading, song.title))
     }
 

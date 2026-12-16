@@ -77,6 +77,7 @@ import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.mochyy.mochymusic.playback.sendAddDownload
 import com.mochyy.mochymusic.ui.component.AlbumListItem
 import com.mochyy.mochymusic.ui.component.ListDialog
 import com.mochyy.mochymusic.ui.component.ListItem
@@ -563,12 +564,7 @@ fun AlbumMenu(
                                                 .setCustomCacheKey(song.id)
                                                 .setData(song.song.title.toByteArray())
                                                 .build()
-                                        DownloadService.sendAddDownload(
-                                            context,
-                                            ExoDownloadService::class.java,
-                                            downloadRequest,
-                                            false,
-                                        )
+                                        sendAddDownload(context, downloadRequest)
                                     }
                                 }
                             )

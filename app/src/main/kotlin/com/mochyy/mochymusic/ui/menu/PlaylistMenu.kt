@@ -59,6 +59,7 @@ import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playlistcover.PlaylistCoverStore
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.mochyy.mochymusic.playback.sendAddDownload
 import com.mochyy.mochymusic.ui.component.DefaultDialog
 import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.component.showEditPlaylistSheet
@@ -529,12 +530,7 @@ fun PlaylistMenu(
                                                         .setCustomCacheKey(song.id)
                                                         .setData(song.song.title.toByteArray())
                                                         .build()
-                                                DownloadService.sendAddDownload(
-                                                    context,
-                                                    ExoDownloadService::class.java,
-                                                    downloadRequest,
-                                                    false,
-                                                )
+                                                sendAddDownload(context, downloadRequest)
                                             }
                                         }
                                     )

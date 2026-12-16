@@ -20,7 +20,10 @@ import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.songedit.LyricsFileReader
 import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.DocumentTree
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -65,8 +68,8 @@ private interface ExportSink {
     fun write(folderKey: String, name: String, block: (OutputStream) -> Unit)
 }
 
-private class TreeExportSink(private val documents: DocumentTree) : ExportSink {
-    private val root = documents.folder(documents.rootId, RootFolder)
+private class TreeExportSink(private val documents: DocumentTree, rootFolder: String? = RootFolder) : ExportSink {
+    private val root = rootFolder?.let { documents.folder(documents.rootId, it) } ?: documents.rootId
     private val folders = HashMap<List<String>, String>()
 
     override fun folder(path: List<String>): String = folders.getOrPut(path) {
@@ -133,6 +136,19 @@ class DownloadExporter @Inject constructor(
 
     /** exports directly into [root]/mochy-preserve using plain file I/O (used for one-tap SD card export) */
     fun startToFolder(root: File, choice: ExportChoice) = launchExport(choice) { FileExportSink(root) }
+
+    // a finished download copied straight into the chosen folder itself, with the same naming and tags as a normal export
+    fun copyCompletedSongTo(tree: Uri, songId: String) {
+        scope.launch {
+            runCatching {
+                val song = database.song(songId).first() ?: return@runCatching
+                val audio = audioOf(songId) ?: return@runCatching
+                val sink = TreeExportSink(DocumentTree(context.contentResolver, tree), rootFolder = null)
+                val folder = sink.folder(emptyList())
+                writeAudio(sink, folder, baseName(song), audio, tagsOf(song, null, null), ByteArray(256 * 1024))
+            }.onFailure { Log.w("DownloadExporter", "Couldn't copy $songId into the chosen download folder", it) }
+        }
+    }
 
     private fun launchExport(choice: ExportChoice, makeSink: () -> ExportSink) {
         if (_step.value is ExportStep.Working) return
@@ -382,4 +398,11 @@ class DownloadExporter @Inject constructor(
             return ExportCover(out.toByteArray(), bitmap.width, bitmap.height)
         }
     }
+}
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface DownloadExporterEntryPoint {
+    fun downloadExporter(): DownloadExporter
+    fun downloadUtil(): DownloadUtil
 }

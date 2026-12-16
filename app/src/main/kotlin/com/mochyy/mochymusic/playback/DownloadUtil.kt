@@ -20,6 +20,7 @@ import androidx.media3.exoplayer.offline.DownloadNotificationHelper
 import com.mochyy.mochymusic.utils.followAppProxy
 import com.music.innertube.YouTube
 import com.mochyy.mochymusic.constants.AudioQuality
+import com.mochyy.mochymusic.constants.DownloadFolderUriKey
 import com.mochyy.mochymusic.constants.DownloadQuality
 import com.mochyy.mochymusic.constants.DownloadQualityKey
 import com.mochyy.mochymusic.constants.IpVersionKey
@@ -49,6 +50,7 @@ import com.mochyy.mochymusic.ui.utils.resize
 import com.mochyy.mochymusic.utils.YTPlayerUtils
 import com.mochyy.mochymusic.utils.enumPreference
 import com.mochyy.mochymusic.utils.youtubeIdOrNull
+import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -79,7 +81,7 @@ import javax.inject.Singleton
 class DownloadUtil
 @Inject
 constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext private val context: Context,
     val database: MusicDatabase,
     val databaseProvider: DatabaseProvider,
     @DownloadCache val downloadCache: SimpleCache,
@@ -278,6 +280,7 @@ constructor(
                                     failedProviders.remove(download.request.id)
                                     downloadItags.remove(download.request.id)
                                     saveLyrics(download.request.id)
+                                    copyToChosenFolder(download.request.id)
                                 }
                                 Download.STATE_FAILED -> {
                                     database.updateDownloadedInfo(download.request.id, false, null)
@@ -431,6 +434,17 @@ constructor(
         if (format.contentLength != length) database.query { upsert(format.copy(contentLength = length)) }
     }
 
+    // a finished song is also copied into the folder picked on the first download, when there is one
+    private suspend fun copyToChosenFolder(songId: String) {
+        val folder = context.dataStore.data.first()[DownloadFolderUriKey]?.takeIf { it.isNotBlank() } ?: return
+        runCatching {
+            EntryPointAccessors.fromApplication(
+                context.applicationContext,
+                DownloadExporterEntryPoint::class.java,
+            ).downloadExporter().copyCompletedSongTo(folder.toUri(), songId)
+        }.onFailure { android.util.Log.w(LOG_TAG, "Couldn't copy $songId to the chosen download folder", it) }
+    }
+
     private val DownloadQuality.youTubeQuality: AudioQuality
         get() = when (this) {
             DownloadQuality.HIGH -> AudioQuality.HIGH
@@ -501,7 +515,7 @@ constructor(
         kotlinx.coroutines.withContext(Dispatchers.Main) {
             // android won't start the service from the background (a sync running behind another app), so the manager takes it straight then
             runCatching {
-                androidx.media3.exoplayer.offline.DownloadService.sendAddDownload(context, ExoDownloadService::class.java, request, false)
+                sendAddDownload(context, request)
             }.onFailure { downloadManager.addDownload(request) }
         }
     }

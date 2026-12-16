@@ -118,6 +118,7 @@ import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.mochyy.mochymusic.playback.sendAddDownload
 import com.mochyy.mochymusic.ui.component.HomeCardHighlight
 import com.mochyy.mochymusic.ui.component.BoneColor
 import com.mochyy.mochymusic.ui.component.DefaultDialog
@@ -537,7 +538,7 @@ fun LocalPlaylistScreen(
                                         .setCustomCacheKey(song.song.id)
                                         .setData(song.song.song.title.toByteArray())
                                         .build()
-                                    DownloadService.sendAddDownload(context, ExoDownloadService::class.java, downloadRequest, false)
+                                    sendAddDownload(context, downloadRequest)
                                 }
                             }
                         }

@@ -77,6 +77,7 @@ import com.mochyy.mochymusic.ui.player.video.VideoQualitySheet
 import com.mochyy.mochymusic.ui.player.video.YouTubeVideoSessions
 import com.mochyy.mochymusic.ui.player.video.qualityLabel
 import com.mochyy.mochymusic.playback.ExoDownloadService
+import com.mochyy.mochymusic.playback.sendAddDownload
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.SheetActionCard
 import com.mochyy.mochymusic.ui.component.SheetActionCardRow
@@ -302,9 +303,7 @@ fun PlayerActionMenu(
                                     .setCustomCacheKey(metadata.id)
                                     .setData(metadata.title.toByteArray())
                                     .build()
-                                DownloadService.sendAddDownload(
-                                    context, ExoDownloadService::class.java, request, false,
-                                )
+                                sendAddDownload(context, request)
                             }
                         },
                         // Done, or on its way: tapping takes it back out.

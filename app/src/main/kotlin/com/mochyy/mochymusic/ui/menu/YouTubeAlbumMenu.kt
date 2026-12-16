@@ -69,6 +69,7 @@ import com.mochyy.mochymusic.db.entities.Song
 import com.mochyy.mochymusic.extensions.toMediaItem
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.mochyy.mochymusic.playback.queues.YouTubeAlbumRadio
+import com.mochyy.mochymusic.playback.sendAddDownload
 import com.mochyy.mochymusic.ui.component.ListDialog
 import com.mochyy.mochymusic.ui.component.Material3MenuGroup
 import com.mochyy.mochymusic.ui.component.Material3MenuItemData
@@ -522,12 +523,7 @@ fun YouTubeAlbumMenu(
                                                 .setCustomCacheKey(song.id)
                                                 .setData(song.song.title.toByteArray())
                                                 .build()
-                                        DownloadService.sendAddDownload(
-                                            context,
-                                            ExoDownloadService::class.java,
-                                            downloadRequest,
-                                            false,
-                                        )
+                                        sendAddDownload(context, downloadRequest)
                                     }
                                 }
                             )
