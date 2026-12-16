@@ -826,6 +826,10 @@ fun NavGraphBuilder.navigationBuilder(
     composable(route = "hearing_test") { _ ->
         com.mochyy.mochymusic.ui.screens.audiolab.HearingTestScreen(navController)
     }
+    // Stem Studio: on-playback vocal reduction
+    composable(route = "stem_studio") { _ ->
+        com.mochyy.mochymusic.ui.screens.audiolab.StemStudioScreen(navController)
+    }
 
     composable(
         route = "auto_playlist/{playlist}",

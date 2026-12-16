@@ -1649,6 +1649,10 @@ class MusicService :
 
         val silenceProcessor = SilenceDetectorAudioProcessor { handleLongSilenceDetected() }
         val crossmixProcessor = CrossmixTransitionAudioProcessor()
+        val vocalProcessor = com.mochyy.mochymusic.playback.audio.VocalCancelAudioProcessor(
+            { com.mochyy.mochymusic.utils.PreferencesCache.current(dataStore)[com.mochyy.mochymusic.constants.VocalCancelKey] ?: false },
+            { com.mochyy.mochymusic.utils.PreferencesCache.current(dataStore)[com.mochyy.mochymusic.constants.VocalCancelStrengthKey] ?: 1f },
+        )
         val spectrum = com.mochyy.mochymusic.playback.audio.AudioSpectrum()
         val inspector = StreamInspector()
 
@@ -1725,6 +1729,7 @@ class MusicService :
             silence = silenceProcessor,
             haptic = hapticAudioProcessor,
             crossmix = crossmixProcessor,
+            vocal = vocalProcessor,
         )
 
         val player = ExoPlayer.Builder(this)

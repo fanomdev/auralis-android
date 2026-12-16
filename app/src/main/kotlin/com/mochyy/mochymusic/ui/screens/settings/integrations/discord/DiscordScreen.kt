@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +55,9 @@ import com.mochyy.mochymusic.discord.PresenceConnection
 import com.mochyy.mochymusic.discord.PresenceImage
 import com.mochyy.mochymusic.discord.PresenceKind
 import com.mochyy.mochymusic.discord.PresenceSettings
+import com.mochyy.mochymusic.constants.DiscordClientIdKey
+import com.mochyy.mochymusic.discord.DiscordConfig
+import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationPageSubtitle
 import com.mochyy.mochymusic.viewmodels.DiscordViewModel
@@ -73,6 +77,9 @@ fun DiscordScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val (clientId, setClientId) = rememberPreference(DiscordClientIdKey, defaultValue = "")
+    val configured = clientId.isNotBlank() || com.mochyy.mochymusic.BuildConfig.DISCORD_CLIENT_ID.isNotBlank()
+    LaunchedEffect(clientId) { DiscordConfig.applyEdited(clientId) }
     val settings by viewModel.settings.collectAsState()
     val profile by viewModel.profile.collectAsState()
     val signedIn by viewModel.signedIn.collectAsState()
@@ -125,10 +132,23 @@ fun DiscordScreen(
             onBack = { navController.navigateUp() },
         ) {
             IntegrationPageSubtitle(stringResource(R.string.discord_subtitle_rich_presence))
+            OutlinedTextField(
+                value = clientId,
+                onValueChange = setClientId,
+                label = { Text("Discord application ID (optional)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                "Use your own Discord app's ID. Add auralis-discord:/authorize/callback as a redirect in its Developer Portal.",
+                fontSize = 11.sp,
+                color = Color.White.copy(alpha = 0.5f),
+            )
+            Spacer(Modifier.height(12.dp))
             DiscordToggleCard(
                 checked = settings.enabled,
                 onCheckedChange = { on -> viewModel.edit { copy(enabled = on) } },
-                status = statusLine(context, viewModel.isConfigured, signedIn, settings.enabled, connection, login),
+                status = statusLine(context, configured, signedIn, settings.enabled, connection, login),
                 enabled = signedIn,
             )
             Spacer(Modifier.height(12.dp))
@@ -140,7 +160,7 @@ fun DiscordScreen(
             )
             Spacer(Modifier.height(12.dp))
             AccountButton(
-                configured = viewModel.isConfigured,
+                configured = configured,
                 signedIn = signedIn,
                 login = login,
                 onLogin = ::openLogin,

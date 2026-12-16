@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.constants.DiscordAccessTokenKey
+import com.mochyy.mochymusic.constants.DiscordClientIdKey
 import com.mochyy.mochymusic.constants.DiscordLoginStateKey
 import com.mochyy.mochymusic.constants.DiscordLoginVerifierKey
 import com.mochyy.mochymusic.constants.DiscordProfileKey
@@ -65,10 +66,17 @@ class DiscordAuth @Inject constructor(
     private val refreshing = Mutex()
     private val json = Json { ignoreUnknownKeys = true }
 
+    init {
+        // pick up a runtime-entered application id on every start and whenever it changes
+        scope.launch {
+            context.dataStore.data.collect { DiscordConfig.apply(it) }
+        }
+    }
+
     private val _login = MutableStateFlow<DiscordLogin>(DiscordLogin.Idle)
     val login: StateFlow<DiscordLogin> = _login.asStateFlow()
 
-    val isConfigured: Boolean get() = ClientId.isNotBlank()
+    val isConfigured: Boolean get() = DiscordConfig.clientId.isNotBlank()
 
     val signedIn: Flow<Boolean> = context.dataStore.data
         .map { it[DiscordAccessTokenKey] != null }
@@ -92,9 +100,9 @@ class DiscordAuth @Inject constructor(
         }
         _login.value = DiscordLogin.InBrowser
         return Uri.parse("https://discord.com/oauth2/authorize").buildUpon()
-            .appendQueryParameter("client_id", ClientId)
+            .appendQueryParameter("client_id", DiscordConfig.clientId)
             .appendQueryParameter("response_type", "code")
-            .appendQueryParameter("redirect_uri", RedirectUri)
+            .appendQueryParameter("redirect_uri", DiscordConfig.redirectUri)
             .appendQueryParameter("scope", Scopes)
             .appendQueryParameter("state", state)
             .appendQueryParameter("code_challenge", Pkce.challengeOf(verifier))
@@ -149,10 +157,10 @@ class DiscordAuth @Inject constructor(
             val reply = DiscordHttp.postForm(
                 "/oauth2/token",
                 mapOf(
-                    "client_id" to ClientId,
+                    "client_id" to DiscordConfig.clientId,
                     "grant_type" to "authorization_code",
                     "code" to code,
-                    "redirect_uri" to RedirectUri,
+                    "redirect_uri" to DiscordConfig.redirectUri,
                     "code_verifier" to verifier,
                 ),
             )
@@ -209,7 +217,7 @@ class DiscordAuth @Inject constructor(
             DiscordHttp.postForm(
                 "/oauth2/token",
                 mapOf(
-                    "client_id" to ClientId,
+                    "client_id" to DiscordConfig.clientId,
                     "grant_type" to "refresh_token",
                     "refresh_token" to refreshToken,
                 ),
@@ -244,7 +252,7 @@ class DiscordAuth @Inject constructor(
             runCatching {
                 DiscordHttp.postForm(
                     "/oauth2/token/revoke",
-                    mapOf("client_id" to ClientId, "token" to refreshToken, "token_type_hint" to "refresh_token"),
+                    mapOf("client_id" to DiscordConfig.clientId, "token" to refreshToken, "token_type_hint" to "refresh_token"),
                 )
             }
         }
@@ -252,7 +260,7 @@ class DiscordAuth @Inject constructor(
             runCatching {
                 DiscordHttp.postForm(
                     "/oauth2/token/revoke",
-                    mapOf("client_id" to ClientId, "token" to accessToken, "token_type_hint" to "access_token"),
+                    mapOf("client_id" to DiscordConfig.clientId, "token" to accessToken, "token_type_hint" to "access_token"),
                 )
             }
         }
@@ -294,8 +302,8 @@ class DiscordAuth @Inject constructor(
     companion object {
         private const val LogTag = "DiscordAuth"
 
-        val ClientId: String get() = BuildConfig.DISCORD_CLIENT_ID
-        val RedirectUri: String get() = "discord-$ClientId:/authorize/callback"
+        val ClientId: String get() = DiscordConfig.clientId
+        val RedirectUri: String get() = DiscordConfig.redirectUri
 
         /**
          * sdk.social_layer_presence is Discord's own bundle for apps that show what the user is

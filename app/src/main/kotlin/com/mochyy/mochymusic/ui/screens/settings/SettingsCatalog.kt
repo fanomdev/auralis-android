@@ -213,6 +213,7 @@ internal val SettingsIndex = listOf(
     // Audio Lab
     SettingsEntry("Audio Lab", "Audio Lab", "audio_lab", "sound effects equalizer fx quality"),
     SettingsEntry("Hearing test", "Audio Lab", "hearing_test", "hearing test custom eq curve tones accessibility"),
+    SettingsEntry("Stem Studio", "Audio Lab", "stem_studio", "stem studio vocal removal karaoke reduce vocals"),
     SettingsEntry("Transition", "Audio Lab", "crossmix_settings", "crossfade crossmix automix transition gapless blend"),
     SettingsEntry("Blend skips", "Audio Lab", "crossmix_settings", "skip next previous back crossfade seamless preload transition fade blend"),
     SettingsEntry("Equalizer", "Audio Lab", "equalizer", "eq bass treble band parametric graph autoeq headphones correction preset"),

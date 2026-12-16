@@ -1054,6 +1054,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data android:scheme="${discordRedirectScheme}" />
+                <!-- fixed scheme for an application id entered in Settings at runtime -->
+                <data android:scheme="auralis-discord" />
             </intent-filter>
         </activity>
 

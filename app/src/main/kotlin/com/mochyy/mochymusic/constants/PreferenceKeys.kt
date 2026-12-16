@@ -969,6 +969,11 @@ val LyricsRomanizePunjabiKey = booleanPreferencesKey("lyricsRomanizePunjabi")
 val LyricsRomanizeAsMainKey = booleanPreferencesKey("lyricsRomanizeAsMain")
 val LyricsRomanizeCyrillicByLineKey = booleanPreferencesKey("lyricsRomanizeCyrillicByLine")
 val TranslateLyricsKey = booleanPreferencesKey("translateLyrics")
+// Discord application id, entered in Settings (public OAuth id, not a secret)
+val DiscordClientIdKey = stringPreferencesKey("discordClientId")
+// Vocal reduction (karaoke) in the playback effect chain
+val VocalCancelKey = booleanPreferencesKey("vocalCancel")
+val VocalCancelStrengthKey = floatPreferencesKey("vocalCancelStrength")
 val OpenRouterApiKey = stringPreferencesKey("openRouterApiKey")
 // SandBase key: typed by the user in Settings, sealed on disk by SecretPreferences. Never in source.
 val SandbaseApiKey = stringPreferencesKey("sandbaseApiKey")

@@ -26,6 +26,7 @@ class AudioFxChainProcessor(
     private val silence: SilenceDetectorAudioProcessor,
     private val haptic: HapticAudioProcessor,
     private val crossmix: CrossmixTransitionAudioProcessor,
+    private val vocal: VocalCancelAudioProcessor,
 ) : AudioProcessor {
 
     private var activeMask = 0
@@ -61,6 +62,7 @@ class AudioFxChainProcessor(
         tryConfigure(BitSilence, silence)
         tryConfigure(BitHaptic, haptic)
         tryConfigure(BitCrossmix, crossmix)
+        tryConfigure(BitVocal, vocal)
 
         pendingMask = mask
         configuredOutput = if (mask != 0) fmt else AudioProcessor.AudioFormat.NOT_SET
@@ -102,6 +104,12 @@ class AudioFxChainProcessor(
         var cur = start
         var owned = ownedStart
 
+        if ((activeMask and BitVocal) != 0 && !vocal.canBypass()) {
+            vocal.queueInput(cur)
+            cur = vocal.getOutput()
+            owned = true
+            if (!cur.hasRemaining()) return EMPTY_BUFFER
+        }
         if ((activeMask and BitMixer) != 0 && !mixer.canBypass()) {
             mixer.queueInput(cur)
             cur = mixer.getOutput()
@@ -176,6 +184,7 @@ class AudioFxChainProcessor(
         if ((activeMask and BitSilence) != 0) silence.queueEndOfStream()
         if ((activeMask and BitHaptic) != 0) haptic.queueEndOfStream()
         if ((activeMask and BitCrossmix) != 0) crossmix.queueEndOfStream()
+        if ((activeMask and BitVocal) != 0) vocal.queueEndOfStream()
     }
 
     override fun getOutput(): ByteBuffer {
@@ -202,6 +211,7 @@ class AudioFxChainProcessor(
         if ((activeMask and BitSilence) != 0) silence.flush()
         if ((activeMask and BitHaptic) != 0) haptic.flush()
         if ((activeMask and BitCrossmix) != 0) crossmix.flush()
+        if ((activeMask and BitVocal) != 0) vocal.flush()
     }
 
     override fun reset() {
@@ -220,6 +230,7 @@ class AudioFxChainProcessor(
         silence.reset()
         haptic.reset()
         crossmix.reset()
+        vocal.reset()
     }
 
     private companion object {
@@ -234,5 +245,6 @@ class AudioFxChainProcessor(
         private const val BitSilence = 1 shl 7
         private const val BitHaptic = 1 shl 8
         private const val BitCrossmix = 1 shl 9
+        private const val BitVocal = 1 shl 10
     }
 }
