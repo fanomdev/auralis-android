@@ -973,8 +973,6 @@ val LyricsRomanizePunjabiKey = booleanPreferencesKey("lyricsRomanizePunjabi")
 val LyricsRomanizeAsMainKey = booleanPreferencesKey("lyricsRomanizeAsMain")
 val LyricsRomanizeCyrillicByLineKey = booleanPreferencesKey("lyricsRomanizeCyrillicByLine")
 val TranslateLyricsKey = booleanPreferencesKey("translateLyrics")
-// Discord application id, entered in Settings (public OAuth id, not a secret)
-val DiscordClientIdKey = stringPreferencesKey("discordClientId")
 // Vocal reduction (karaoke) in the playback effect chain
 val VocalCancelKey = booleanPreferencesKey("vocalCancel")
 val VocalCancelStrengthKey = floatPreferencesKey("vocalCancelStrength")

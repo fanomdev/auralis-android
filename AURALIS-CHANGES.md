@@ -5,7 +5,7 @@ maintained by Fanom Dev (github.com/fanomdev).
 
 ## Changed
 
-- **3.9:** First-download folder choice. The first download asks once whether to keep the normal location or also copy finished songs into a folder you pick; the download starts right away either way.
+- **8.5.9:** First-download folder choice. The first download asks once whether to keep the normal location or also copy finished songs into a folder you pick; the download starts right away either way.
 - **8.5.7:** AI features — SandBase-backed infinite radio and optional DJ voice (bring-your-own key, sealed on device), Unhear, taste genome export/import, time-travel queue and a hearing-test EQ; README credits Mochy Music by realidkroo alongside ViviMusic and Metrolist.
 - **8.5.6:** More launcher shortcuts (Resume, Play liked, Play last), a one-tap Play liked widget, Smart playlists (rule-built live playlists over your library), and AI DJ (natural-language picks from your own songs; keyless on-device matching or an OpenRouter key).
 - **8.5.5:** Listen Together guest queue (QR, browser-only guests), Wear OS companion app and now-playing tile, and an optional self-hosted LibreTranslate engine for lyrics.
